@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-11-29-casa-neoclasica",
+  "fecha": "2026-11-29",
+  "nombre": "Casa Pórtico Cantera",
+  "tipologia": "casa",
+  "tipologia_nombre": "Casa habitación",
+  "corriente": "Neoclásica",
+  "area": 240.6,
+  "terreno": 180.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-11-28-casa-art-deco",
   "fecha": "2026-11-28",
   "nombre": "Casa Faro Déco",
