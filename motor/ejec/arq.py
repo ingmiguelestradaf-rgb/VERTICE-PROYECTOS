@@ -288,8 +288,25 @@ def amueblar(dx, c, vanos, ox=0.0, oy=0.0):
         lb = pared_libre(c, vv, preferir_larga=True)
         lon = w if lb in ("S", "N") else d
         # WC y lavabo; regadera en baños completos
-        if n != "Medio baño" and lon >= 1.9:
-            x0, y0, a, b = _caja(dx, c, lb, 0.9, 0.9, despl=(lon / 2 - 0.55))
+        con_reg = n != "Medio baño" and lon >= 1.9
+        # la regadera va en el extremo lejano a la puerta y el WC del lado de la puerta (antes la regadera iba siempre
+        # al extremo +x/+y: en baños largos con la puerta en ese extremo, como el Baño 2 de 1.5 x 5.6 m del partido
+        # 'sala_frente', se entraba al baño por la regadera)
+        s = 1.0
+        if con_reg:
+            xx, yy = c["x"], c["y"]
+            pos = []
+            for v in vv:
+                if v["tipo"] not in ("puerta", "puerta_ext", "vano"):
+                    continue
+                if v["eje"] == "h" and (abs(v["c"] - yy) < EPS or abs(v["c"] - yy - d) < EPS) and v["a"] < xx + w and v["b"] > xx:
+                    pos.append((v["a"] + v["b"]) / 2 - xx if lb in ("S", "N") else (0.0 if abs(v["c"] - yy) < EPS else d))
+                elif v["eje"] == "v" and (abs(v["c"] - xx) < EPS or abs(v["c"] - xx - w) < EPS) and v["a"] < yy + d and v["b"] > yy:
+                    pos.append((v["a"] + v["b"]) / 2 - yy if lb in ("O", "E") else (0.0 if abs(v["c"] - xx) < EPS else w))
+            if pos and sum(pos) / len(pos) > lon / 2:
+                s = -1.0
+        if con_reg:
+            x0, y0, a, b = _caja(dx, c, lb, 0.9, 0.9, despl=s * (lon / 2 - 0.55))
             dx.linea((x0, y0), (x0 + a, y0 + b), L); dx.linea((x0, y0 + b), (x0 + a, y0), L)
             dx.circulo((x0 + a / 2, y0 + b / 2), 0.05, L)
         # WC y lavabo fuera del abatimiento de las puertas de los muros contiguos (antes, en un medio baño largo con
@@ -300,7 +317,7 @@ def amueblar(dx, c, vanos, ox=0.0, oy=0.0):
             uc = min(uc, u1 - ancho / 2 - 0.05)
             uc = max(uc, u0 + ancho / 2 + 0.05)
             return uc - lon / 2
-        _wc(dx, c, lb, _dentro(-lon / 2 + 0.45, 0.42, 0.7) if lon > 1.6 else 0.0)
+        _wc(dx, c, lb, _dentro(s * (-lon / 2 + 0.45), 0.42, 0.7) if lon > 1.6 else 0.0)
         if lon >= 1.6:
             dl = (0.15 if n != "Medio baño" else lon / 2 - 0.45) if lon > 2 else 0.35
             lado_lav = lb
@@ -308,14 +325,14 @@ def amueblar(dx, c, vanos, ox=0.0, oy=0.0):
                 # con regadera, el lavabo va entre el WC y la regadera (antes, con despl fijo de 0.15 m, se encimaba con
                 # la regadera en baños de menos de 2.40 m de largo); si no cabe, frente a la regadera en el muro opuesto
                 ini_reg, fin_wc = lon - 1.0, 0.45 + 0.21
-                dl = (ini_reg + fin_wc) / 2 - lon / 2
+                dl = s * ((ini_reg + fin_wc) / 2 - lon / 2)
                 ancho_op = d if lb in ("S", "N") else w
                 if ini_reg - fin_wc < 0.6 + 0.1 and ancho_op >= 0.9 + 0.45 + 0.6:
                     op = OPUESTO[lb]
                     cw = {"S": c["y"], "N": c["y"] + d, "O": c["x"], "E": c["x"] + w}[op]
                     ej = "h" if op in ("S", "N") else "v"
                     base = c["x"] if op in ("S", "N") else c["y"]
-                    uc = lon - 0.55
+                    uc = lon - 0.55 if s > 0 else 0.55
                     libre = all(not (v["eje"] == ej and abs(v["c"] - cw) < EPS and v["a"] - base - 0.1 < uc + 0.3
                                      and v["b"] - base + 0.1 > uc - 0.3) for v in vv if v["tipo"] in ("puerta", "vano"))
                     if libre:
