@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-11-30-casa-brutalista",
+  "fecha": "2026-11-30",
+  "nombre": "Casa Duela Gris",
+  "tipologia": "casa",
+  "tipologia_nombre": "Casa habitación",
+  "corriente": "Brutalista",
+  "area": 268.1,
+  "terreno": 200.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-11-29-casa-neoclasica",
   "fecha": "2026-11-29",
   "nombre": "Casa Pórtico Cantera",
