@@ -511,12 +511,17 @@ def volado(blq, rasgos=(), vanos=None):
     """Losa en volado (visera) de la fachada principal al nivel de azotea, en coordenadas absolutas: una sola
     geometría para render, AP-03, A-05 y Blender. Cubre desde 0.30 m antes del paño poniente hasta el 65 % del
     frente, pero si hay parteluces o celosía se detiene 0.20 m antes del primero (antes la losa atravesaba los
-    parteluces entre el 55 y el 65 % del frente, y AP-03 no dibujaba el volado)."""
+    parteluces entre el 55 y el 65 % del frente, y AP-03 no dibujaba el volado).
+    Si el bloque colinda al poniente (lotes de 9 y 10 m sin restricción lateral) la losa no rebasa el lindero (x = 0):
+    antes salía siempre 0.30 m del paño y en esos lotes invadía 0.175 m el predio vecino."""
     x0, w = blq["x"], blq["w"]
     x1 = x0 + 0.65 * w
     if "parteluces" in rasgos or "celosia" in rasgos:
         x1 = min(x1, parteluces(blq, "celosia" in rasgos, vanos)["xs"][0] - 0.20)
-    return dict(x0=round(x0 - 0.30, 3), x1=round(x1, 3), fondo=VOLADO_FONDO, peralte=VOLADO_PERALTE)
+    xa = x0 - 0.30
+    if "O" in blq.get("colindancias", []):
+        xa = max(xa, 0.0)
+    return dict(x0=round(xa, 3), x1=round(x1, 3), fondo=VOLADO_FONDO, peralte=VOLADO_PERALTE)
 
 
 def jardinera(blq, vanos_pb):
