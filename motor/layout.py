@@ -31,13 +31,23 @@ def _lay(rect, zonas, eje, inv, out, padre, unidad):
                 o2 += ch
             r = tuple(round(v, 3) for v in r)
             if c.get("sub"):
-                sub_eje = "y" if r[3] >= r[2] else "x"
+                # `eje` fija la dirección de las zonas internas (antes dependía sólo de la proporción del rectángulo:
+                # un depto de 12 x 10.4 m y otro de 10 x 10.4 m quedaban girados 90° entre sí)
+                sub_eje = c.get("eje") or ("y" if r[3] >= r[2] else "x")
                 u = unidad
                 if not c.get("grupo"):
                     u = len(out)
                     out.append(dict(n=c["n"], t=c["t"], x=r[0], y=r[1], w=r[2], d=r[3],
                                     contenedor=True, unidad=unidad))
+                n0 = len(out)
                 _lay(r, c["sub"], sub_eje, c.get("inv", False), out, c["n"] or padre, u)
+                if c.get("rot"):
+                    # unidad girada 180° (deptos de la crujía opuesta): fachada y acceso quedan del lado contrario.
+                    # Con `inv` sólo se invertía el orden de las zonas y la fila norte quedaba con la sala hacia el
+                    # pasillo (sin ventana) y las recámaras a la fachada
+                    for o in out[n0:]:
+                        o["x"] = round(2 * r[0] + r[2] - o["x"] - o["w"], 3)
+                        o["y"] = round(2 * r[1] + r[3] - o["y"] - o["d"], 3)
             else:
                 out.append(dict(n=c["n"], t=c["t"], x=r[0], y=r[1], w=r[2], d=r[3],
                                 contenedor=False, unidad=unidad))

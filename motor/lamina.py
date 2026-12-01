@@ -1,4 +1,5 @@
 """Vista previa (JPG) y PDF vectorial de los DXF, dibujando las mismas entidades."""
+import os
 import math
 import matplotlib
 matplotlib.use("Agg")
@@ -71,7 +72,7 @@ def dibujar(dx, ruta_img=None, pdf=None, gris_arq=False, titulo=""):
                         rotation=d.get(50, 0), ha="center" if cen else "left", va="center" if cen else "baseline",
                         family="DejaVu Sans", rotation_mode="anchor")
     if ruta_img:
-        fig.savefig(ruta_img, dpi=110, facecolor="white", pil_kwargs={"quality": 82})
+        fig.savefig(ruta_img, dpi=int(os.environ.get("VERTICE_DPI", 110)), facecolor="white", pil_kwargs={"quality": 82})
     if pdf is not None:
         pdf.savefig(fig, facecolor="white")
     plt.close(fig)

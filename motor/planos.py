@@ -54,6 +54,9 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
             continue
         if texto:
             h = max(0.12, min(escala_txt * 1.4, min(w, d) / 7))
+            # el nombre no rebasa el ancho del local (en deptos de 3.6 m "RECÁMARA PRINCIPAL" se encimaba con el
+            # nombre del local vecino); ancho medido en lámina ≈ 0.95·h por carácter en mayúsculas
+            h = max(0.08, min(h, 0.92 * w / (0.95 * max(1, len(c["n"])))))
             dx.texto((x + w / 2, y + d / 2 + h * 0.3), c["n"].upper(), h, "A-TEXTO", centrado=True)
             dx.texto((x + w / 2, y + d / 2 - h * 1.0), f"{w * d:.1f} m2", h * 0.75, "A-AREA", centrado=True)
         if c["t"] == "escalera":

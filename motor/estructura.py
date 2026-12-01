@@ -148,9 +148,14 @@ def predimensionar(blq, niveles_lay, bloques):
         return res
 
     # marcos de concreto
-    ex = ejes(w, blq["claro_max"])
-    ey = ejes(d, blq["claro_max"])
-    sx, sy = w / (len(ex) - 1), d / (len(ey) - 1)
+    # ejes propuestos por el programa (alineados con muros divisorios y pasillos) o retícula uniforme. Antes la
+    # retícula era siempre uniforme: en el edificio de departamentos caían columnas de 65 cm dentro de vestíbulos,
+    # baños y cocinas
+    ex = blq.get("ejes_x") or ejes(w, blq["claro_max"])
+    ey = blq.get("ejes_y") or ejes(d, blq["claro_max"])
+    dxs = [b - a for a, b in zip(ex, ex[1:])]
+    dys = [b - a for a, b in zip(ey, ey[1:])]
+    sx, sy = max(dxs), max(dys)
     L = max(sx, sy)
     if L >= 8:
         h_losa = up(L * 100 / 22, 5)
@@ -163,7 +168,10 @@ def predimensionar(blq, niveles_lay, bloques):
     cm = w_losa + 150 + 100 + 40
     total = n_niv + extra
     fc = 300 if total > 6 else 250
-    A_t = sx * sy
+    # área tributaria de la columna interior más cargada (con claros desiguales, semiclaros a cada lado)
+    tx = max((dxs[i] + dxs[i + 1]) / 2 for i in range(len(dxs) - 1)) if len(dxs) > 1 else dxs[0] / 2
+    ty = max((dys[i] + dys[i + 1]) / 2 for i in range(len(dys) - 1)) if len(dys) > 1 else dys[0] / 2
+    A_t = tx * ty
     Ps = A_t * total * (cm + cv) / 1000
     Pu = A_t * total * (1.3 * cm + 1.5 * cv) / 1000
     Ag = Pu * 1000 / (0.35 * fc)
@@ -172,7 +180,7 @@ def predimensionar(blq, niveles_lay, bloques):
     bt = max(25, up(ht / 2, 5))
     Az = Ps * 1.1 / Q_ADM["default"]
     Bz = up(math.sqrt(Az), 0.1)
-    losa_cim = Bz > 0.7 * min(sx, sy)
+    losa_cim = Bz > 0.7 * min(dxs + dys)       # zapatas vecinas en el claro más corto
     W = sum(area_planta * (cm + 0.5 * cv) / 1000 * n["rep"] for n in blq["niveles"])
     Q = 3.0
     V = C_SISMICO / Q * W

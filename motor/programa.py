@@ -18,7 +18,7 @@ T = dict(social="social", priv="privado", hum="humedo", coc="cocina", serv="serv
          circ="circ", esc="escalera", ext="ext", tec="tecnico", alm="almacen", gran="grande")
 
 
-def C(n, p, t, sub=None, grupo=False, inv=False):
+def C(n, p, t, sub=None, grupo=False, inv=False, eje=None, rot=False):
     d = dict(n=n, p=p, t=t)
     if sub:
         d["sub"] = sub
@@ -26,11 +26,15 @@ def C(n, p, t, sub=None, grupo=False, inv=False):
         d["grupo"] = True
     if inv:
         d["inv"] = True
+    if eje:
+        d["eje"] = eje          # "x": zonas internas en columnas · "y": en franjas (si no se da, según proporción)
+    if rot:
+        d["rot"] = True         # contenido girado 180°
     return d
 
 
-def G(p, sub, inv=False):
-    return C("", p, "grupo", sub=sub, grupo=True, inv=inv)
+def G(p, sub, inv=False, eje=None):
+    return C("", p, "grupo", sub=sub, grupo=True, inv=inv, eje=eje)
 
 
 def Z(p, cuartos):
@@ -230,15 +234,49 @@ def _partido_casa(plan, amplia, w, d, z1, z2, z3, pe):
 
 
 # -------------------------------------------------------------- EDIFICIO
-def _depto(nombre, p, inv=False):
-    return C(nombre, p, "unidad", inv=inv, sub=[
-        Z(.38, [C("Sala-comedor", .60, T["social"]), C("Recámara 2", .40, T["priv"])]),
-        # vestíbulo al centro con frente a las tres recámaras (antes la recámara 3 sólo colindaba con baños)
-        Z(.20, [C("Cocina", .28, T["coc"]), C("Vestíbulo", .50, T["circ"]), C("Baño 2", .22, T["hum"])]),
-        Z(.42, [C("Recámara principal", .40, T["priv"]),
-                G(.22, [Z(.55, [C("Baño principal", 1, T["hum"])]), Z(.45, [C("Lavandería", 1, T["serv"])])]),
-                C("Recámara 3", .38, T["priv"])]),
+def _depto(nombre, p, rot=False, F=5.5 / 9.62):
+    """Departamento de 2 recámaras en crujía de ~10 m entre fachada y pasillo.
+    Columnas (x) y, dentro de cada una, locales de la fachada (primero) al pasillo (último). Las tres piezas
+    habitables (recámara principal, sala-comedor y recámara 2) dan a la fachada; cocina, baños y lavandería
+    al centro; el vestíbulo de acceso toca siempre el pasillo común. Antes el acceso caía en la recámara 2
+    (el vestíbulo no llegaba al pasillo) y en la crujía norte la sala-comedor quedaba hacia el pasillo, sin
+    ventana; la recámara 3 no tenía fachada en ninguna de las dos crujías."""
+    return C(nombre, p, "unidad", eje="x", rot=rot, sub=[
+        # franja de fachada de 5.50 m en las tres columnas y muro cocina/vestíbulo al centro del depto: coinciden
+        # con los ejes estructurales que fija edificio() (columnas en muros, no dentro de los locales)
+        Z(.30, [C("Recámara principal", F, T["priv"]),
+                G(1 - F, [Z(.55, [C("Baño principal", 1, T["hum"])]), Z(.45, [C("Vestidor", 1, T["serv"])])], eje="x")]),
+        Z(.40, [C("Sala-comedor", F, T["social"]),
+                G(1 - F, [Z(.50, [C("Cocina", 1, T["coc"])]), Z(.50, [C("Vestíbulo", 1, T["circ"])])], eje="x")]),
+        Z(.30, [C("Recámara 2", F, T["priv"]), C("Baño 2", (1 - F) / 2, T["hum"]), C("Lavandería", (1 - F) / 2, T["serv"])]),
     ])
+
+
+def _franja_nucleo(nombres, nb):
+    """Franja central: pasillo sur, núcleo (escaleras + vestíbulo de elevadores + elevadores + servicios) y
+    pasillo norte. Los dos pasillos se comunican por el vestíbulo de elevadores; todo local del núcleo abre a un
+    pasillo. Antes el núcleo partía la franja en dos pasillos que sólo se unían cruzando la escalera, y en planta
+    baja el gimnasio entraba por el cuarto de máquinas y el salón de usos múltiples por la administración.
+    `nb` = número de crujías estructurales en X: cada local del núcleo ocupa crujías completas, de modo que
+    ninguna trabe cruza el cubo de la escalera ni el de los elevadores."""
+    a, b, c_, d_ = nombres
+    bay = 1 / nb
+    servicios = [C(a, .40, T["tec"]), C(b, .30, T["serv"])] + ([C(d_, .30, T["tec"])] if nb < 6 else [])
+    fila = [G(bay, [Z(f["p"], [dict(f, p=1)]) for f in servicios], eje="x")]
+    if nb >= 6:
+        fila.append(C(c_, bay, T["alm"]))
+    fila += [C("Escaleras", bay, T["esc"]), C("Vestíbulo de elevadores", bay, T["circ"]),
+             C("Elevadores", bay, T["esc"])]
+    if nb >= 6:
+        fila.append(C(d_, bay, T["tec"]))
+    resto = 1 - bay * len(fila)
+    if resto > 1e-6:
+        fila.append(C(c_ if nb < 6 else "Bodega", resto, T["alm"]))
+    return G(1, [
+        Z(.27, [C("Pasillo sur", 1, T["circ"])]),
+        Z(.46, fila),
+        Z(.27, [C("Pasillo norte", 1, T["circ"])]),
+    ], eje="y")
 
 
 def edificio(plan):
@@ -249,21 +287,27 @@ def edificio(plan):
     lote_fr, lote_fo = ancho + 12, fondo + 24
     por_lado = 2 if ancho < 30 else 3
     p = 1 / por_lado
-    nucleo = G(.30, [Z(.5, [C("Escaleras", 1, T["esc"])]), Z(.5, [C("Elevadores", 1, T["esc"])])])
+    # crujías de 9.62 m (deptos) y franja central de 6.76 m: pasillos de 1.83 m y núcleo de 3.11 m
     pb = N("Planta baja", 4.5, [
-        Z(.40, [C("Local comercial 1", .35, T["ext"]), C("Lobby", .30, T["circ"]), C("Local comercial 2", .35, T["ext"])]),
-        Z(.20, [C("Cuarto de máquinas", .25, T["tec"]), nucleo, C("Administración", .20, T["serv"]),
-                C("Bodegas", .25, T["alm"])]),
-        Z(.40, [C("Gimnasio", .45, T["social"]), C("Cuarto de residuos", .15, T["serv"]),
-                C("Salón de usos múltiples", .40, T["social"])]),
+        Z(.37, [C("Local comercial 1", .35, T["ext"]), C("Lobby", .30, T["circ"]), C("Local comercial 2", .35, T["ext"])]),
+        Z(.26, [_franja_nucleo(("Cuarto de máquinas", "Cuarto de residuos", "Bodegas", "Cuarto eléctrico"), 2 * por_lado)]),
+        Z(.37, [C("Gimnasio", .38, T["social"]), C("Administración", .14, T["serv"]),
+                C("Salón de usos múltiples", .48, T["social"])]),
     ])
     letras = "ABCDEF"
     tipo = N("Nivel tipo", 3.0, [
-        Z(.40, [_depto(f"Depto {letras[i]}", p) for i in range(por_lado)]),
-        Z(.20, [C("Pasillo", .25, T["circ"]), nucleo, C("Pasillo ", .45, T["circ"])]),
-        Z(.40, [_depto(f"Depto {letras[i + por_lado]}", p, inv=True) for i in range(por_lado)]),
+        Z(.37, [_depto(f"Depto {letras[i]}", p) for i in range(por_lado)]),
+        Z(.26, [_franja_nucleo(("Ducto de instalaciones", "Shut de basura", "Bodega de piso", "Cuarto eléctrico"), 2 * por_lado)]),
+        Z(.37, [_depto(f"Depto {letras[i + por_lado]}", p, rot=True) for i in range(por_lado)]),
     ], rep=niveles_tipo)
     bloques = [B("Torre", 6, 12, ancho, fondo, [pb, tipo], sistema="marcos", claro_max=8.0, uso="habitacional")]
+    # ejes estructurales en muros: X a cada medio departamento (colindancias entre deptos y muro cocina/vestíbulo);
+    # Y en fachadas, en el muro que cierra la franja de fachada (5.50 m) y en los muros depto/pasillo
+    wd = ancho / por_lado / 2
+    ex = [round(i * wd, 3) for i in range(int(round(ancho / wd)) + 1)]
+    yd, yf = round(fondo * .37, 3), 5.5
+    ey = [0.0, yf, yd, round(fondo - yd, 3), round(fondo - yf, 3), fondo]
+    bloques[0].update(ejes_x=ex, ejes_y=ey)
     ext = [E("estacionamiento", 0, 0, lote_fr, 10.5, nombre="Estacionamiento visitas"),
            E("area_verde", 0, 12 + fondo + 1, lote_fr, lote_fo - fondo - 13, nombre="Área verde y amenidades")]
     deptos = por_lado * 2 * niveles_tipo
