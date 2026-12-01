@@ -1,0 +1,34 @@
+{
+ "nombre": "Torre Brisa Teca",
+ "concepto": "Torre de departamentos que lleva la arquitectura tropical moderna al clima mediterráneo semiárido de Tijuana: un volumen sereno de siete niveles protegido por una cubierta a cuatro aguas de baja pendiente con aleros amplios, que sombrea el último nivel y conduce las lluvias de invierno a seis bajadas pluviales. Cada departamento pone sus tres piezas habitables —recámara principal, sala-comedor y recámara 2— sobre la fachada, y deja cocina, baños y lavandería en la crujía interior junto al pasillo; los pasillos corridos de 1.80 m rematan en ventanas en las cabeceras oriente y poniente para barrer el aire con la brisa marina. Sobre la mitad oriente de la fachada sur una piel de celosías de madera termotratada tamiza el sol alto sin cerrar la vista, y en planta baja el lobby se abre a la calle entre dos locales comerciales y jardineras de especies nativas, mientras gimnasio y salón de usos múltiples miran al jardín posterior.",
+ "materiales": "Estructura de marcos de concreto reforzado f'c=300 kg/cm²; muros divisorios de block de concreto 15 cm aplanados en tono arena; celosías de listones de madera termotratada (pino o tzalam) sobre bastidor de aluminio; zoclo y basamento de piedra braza de la región en planta baja; cancelería de aluminio natural con vidrio claro de 6 mm; cubierta de lámina engargolada color café sobre estructura metálica; piso de porcelanato tipo madera en departamentos y concreto estampado en accesos; jardineras con agaves, salvia y romero de bajo consumo de agua.",
+ "paleta": {
+  "muro": "#EDE6D8",
+  "acento": "#6E5136",
+  "techo": "#5D5146",
+  "vidrio": "#3E5E66",
+  "ventana": 0.58
+ },
+ "rasgos": [
+  "alero_amplio",
+  "celosia",
+  "jardinera"
+ ],
+ "extra": {
+  "dictamen_arquitectura": [
+   "Programa: 36 departamentos de 2 recámaras (6 por nivel × 6 niveles tipo) de 12.00 × 9.62 m (115 m²), con local comercial 1 y 2, lobby, gimnasio, salón de usos múltiples y administración en planta baja.",
+   "Recámara principal y recámara 2 de 3.60 × 5.50 m (19.8 m²) y sala-comedor de 4.80 × 5.50 m (26.4 m²), todas con ventana a fachada; lados ≥ 2.70 m y áreas ≥ 7 m² en recámaras.",
+   "Circulación: el vestíbulo de cada departamento (2.40 × 4.12 m) abre al pasillo común; desde él se llega a la sala-comedor, cocina, baño 2 y lavandería, y el baño principal y el vestidor sólo desde la recámara principal. Pasillos de 1.82 m comunicados por el vestíbulo de elevadores (6.00 × 3.11 m), escalera de 6.00 × 3.11 m y dos elevadores.",
+   "Cocina (2.40 × 4.12 m) integrada a la sala-comedor sin ventana propia: campana con extracción a ducto; baños interiores con extractor al ducto de instalaciones (aviso de la revisión aceptado con esta solución).",
+   "Normativa: C.O.S. 0.39 y C.U.S. 2.73 en terreno de 48 × 50 m (2,400 m²), altura 24.8 m; 18 cajones de visitas en superficie y estacionamiento de residentes en sótano (fuera del alcance del anteproyecto): confirmar dotación de cajones, COS/CUS y restricciones con el PDU de Tijuana."
+  ],
+  "dictamen_ingenieria": [
+   "Veredicto: construible conforme a norma a nivel de predimensionamiento (proyecto ejecutivo nivel básico); revisión automática del anteproyecto con 0 errores.",
+   "Estructura: marcos dúctiles de concreto f'c = 300 kg/cm², Q = 3, con ejes en muros (6.00 m en X; 5.50 / 4.12 / 6.76 m en Y): columnas C-1 de 55 × 55 cm (Pu ≈ 258 t, área tributaria 32.6 m²), trabes 30 × 60 cm (claro 6.76 m), losa maciza de 15 cm en tableros de 6.00 × 6.76 m. Ninguna trabe cruza el cubo de la escalera ni el de elevadores.",
+   "Sismo: W ≈ 4,881 t y cortante basal ≈ 521 t (10.7 % W) con c = 0.32 supuesto; confirmar con el espectro del sitio (MDOC-CFE 2015) y revisar distorsiones de entrepiso.",
+   "Cimentación: las zapatas aisladas calculadas de 3.80 m se traslapan → losa de cimentación con contratrabes 42 × 85 cm con q_adm supuesta de 15 t/m²; evaluar pilas. Se requiere estudio de mecánica de suelos.",
+   "Instalaciones: dotación 21.6 m³/día (144 hab.), cisterna de 76 m³ (2 días + 32.8 m³ contra incendio), hidroneumático dúplex, colector Ø 200 mm, 6 bajadas pluviales Ø 100 mm para 26.0 L/s; demanda 136.5 kVA con acometida en media tensión y transformador de 225 kVA; gas LP en tanque estacionario de 5,000 L con medidor por departamento; bombas contra incendio, gabinetes @ 30 m y detección de humo.",
+   "Por confirmar: factibilidades de CESPT y CFE, estudio de mecánica de suelos y espectro sísmico; memoria de cálculo definitiva y firma de DRO y corresponsables."
+  ]
+ }
+}

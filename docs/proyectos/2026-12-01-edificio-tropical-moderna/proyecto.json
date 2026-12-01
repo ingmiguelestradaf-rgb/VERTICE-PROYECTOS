@@ -1,0 +1,777 @@
+{
+ "clave": "2026-12-01-edificio-tropical-moderna",
+ "fecha": "2026-12-01",
+ "nombre": "Torre Brisa Teca",
+ "concepto": "Torre de departamentos que lleva la arquitectura tropical moderna al clima mediterráneo semiárido de Tijuana: un volumen sereno de siete niveles protegido por una cubierta a cuatro aguas de baja pendiente con aleros amplios, que sombrea el último nivel y conduce las lluvias de invierno a seis bajadas pluviales. Cada departamento pone sus tres piezas habitables —recámara principal, sala-comedor y recámara 2— sobre la fachada, y deja cocina, baños y lavandería en la crujía interior junto al pasillo; los pasillos corridos de 1.80 m rematan en ventanas en las cabeceras oriente y poniente para barrer el aire con la brisa marina. Sobre la mitad oriente de la fachada sur una piel de celosías de madera termotratada tamiza el sol alto sin cerrar la vista, y en planta baja el lobby se abre a la calle entre dos locales comerciales y jardineras de especies nativas, mientras gimnasio y salón de usos múltiples miran al jardín posterior.",
+ "tipologia": "edificio",
+ "tipologia_nombre": "Edificio de departamentos",
+ "subtipo": "",
+ "corriente": "tropical_moderna",
+ "corriente_nombre": "Tropical moderna",
+ "materiales": "Estructura de marcos de concreto reforzado f'c=300 kg/cm²; muros divisorios de block de concreto 15 cm aplanados en tono arena; celosías de listones de madera termotratada (pino o tzalam) sobre bastidor de aluminio; zoclo y basamento de piedra braza de la región en planta baja; cancelería de aluminio natural con vidrio claro de 6 mm; cubierta de lámina engargolada color café sobre estructura metálica; piso de porcelanato tipo madera en departamentos y concreto estampado en accesos; jardineras con agaves, salvia y romero de bajo consumo de agua.",
+ "uso_suelo": "Habitacional plurifamiliar con comercio en PB",
+ "terreno": {
+  "frente": 48.0,
+  "fondo": 50.0,
+  "area": 2400.0
+ },
+ "area_construida": 6552.0,
+ "desplante": 936.0,
+ "cos": 0.39,
+ "cus": 2.73,
+ "niveles": 7,
+ "altura": 24.8,
+ "cajones": 18,
+ "usuarios": {
+  "ocupantes": 144,
+  "departamentos": 36
+ },
+ "areas": [
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Local comercial 1",
+   "area": 121.21,
+   "medidas": "12.60 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Lobby",
+   "area": 103.9,
+   "medidas": "10.80 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Local comercial 2",
+   "area": 121.21,
+   "medidas": "12.60 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Pasillo sur",
+   "area": 65.7,
+   "medidas": "36.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Cuarto de máquinas",
+   "area": 10.66,
+   "medidas": "3.43 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Cuarto de residuos",
+   "area": 8.0,
+   "medidas": "2.57 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Bodegas",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Escaleras",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Vestíbulo de elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Cuarto eléctrico",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Pasillo norte",
+   "area": 65.7,
+   "medidas": "36.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Gimnasio",
+   "area": 131.6,
+   "medidas": "13.68 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Administración",
+   "area": 48.48,
+   "medidas": "5.04 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Salón de usos múltiples",
+   "area": 166.23,
+   "medidas": "17.28 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Pasillo sur",
+   "area": 65.7,
+   "medidas": "36.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Ducto de instalaciones",
+   "area": 10.66,
+   "medidas": "3.43 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Shut de basura",
+   "area": 8.0,
+   "medidas": "2.57 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Bodega de piso",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Escaleras",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo de elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cuarto eléctrico",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Pasillo norte",
+   "area": 65.7,
+   "medidas": "36.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 6,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  }
+ ],
+ "hojas": [
+  {
+   "clave": "AP-01",
+   "titulo": "Planta de conjunto",
+   "disciplina": "Anteproyecto",
+   "dxf": "planos/AP-01_planta-de-conjunto.dxf",
+   "img": "laminas/AP-01.jpg"
+  },
+  {
+   "clave": "AP-02",
+   "titulo": "Plantas arquitectónicas",
+   "disciplina": "Anteproyecto",
+   "dxf": "planos/AP-02_plantas-arquitectonicas.dxf",
+   "img": "laminas/AP-02.jpg"
+  },
+  {
+   "clave": "AP-03",
+   "titulo": "Fachadas y corte",
+   "disciplina": "Anteproyecto",
+   "dxf": "planos/AP-03_fachadas-y-corte.dxf",
+   "img": "laminas/AP-03.jpg"
+  }
+ ],
+ "render": [
+  "render_aereo.jpg",
+  "render_peatonal.jpg"
+ ],
+ "pdf": "anteproyecto.pdf",
+ "zip": "2026-12-01-edificio-tropical-moderna_anteproyecto_dxf.zip",
+ "extra": {
+  "dictamen_arquitectura": [
+   "Programa: 36 departamentos de 2 recámaras (6 por nivel × 6 niveles tipo) de 12.00 × 9.62 m (115 m²), con local comercial 1 y 2, lobby, gimnasio, salón de usos múltiples y administración en planta baja.",
+   "Recámara principal y recámara 2 de 3.60 × 5.50 m (19.8 m²) y sala-comedor de 4.80 × 5.50 m (26.4 m²), todas con ventana a fachada; lados ≥ 2.70 m y áreas ≥ 7 m² en recámaras.",
+   "Circulación: el vestíbulo de cada departamento (2.40 × 4.12 m) abre al pasillo común; desde él se llega a la sala-comedor, cocina, baño 2 y lavandería, y el baño principal y el vestidor sólo desde la recámara principal. Pasillos de 1.82 m comunicados por el vestíbulo de elevadores (6.00 × 3.11 m), escalera de 6.00 × 3.11 m y dos elevadores.",
+   "Cocina (2.40 × 4.12 m) integrada a la sala-comedor sin ventana propia: campana con extracción a ducto; baños interiores con extractor al ducto de instalaciones (aviso de la revisión aceptado con esta solución).",
+   "Normativa: C.O.S. 0.39 y C.U.S. 2.73 en terreno de 48 × 50 m (2,400 m²), altura 24.8 m; 18 cajones de visitas en superficie y estacionamiento de residentes en sótano (fuera del alcance del anteproyecto): confirmar dotación de cajones, COS/CUS y restricciones con el PDU de Tijuana."
+  ],
+  "dictamen_ingenieria": [
+   "Veredicto: construible conforme a norma a nivel de predimensionamiento (proyecto ejecutivo nivel básico); revisión automática del anteproyecto con 0 errores.",
+   "Estructura: marcos dúctiles de concreto f'c = 300 kg/cm², Q = 3, con ejes en muros (6.00 m en X; 5.50 / 4.12 / 6.76 m en Y): columnas C-1 de 55 × 55 cm (Pu ≈ 258 t, área tributaria 32.6 m²), trabes 30 × 60 cm (claro 6.76 m), losa maciza de 15 cm en tableros de 6.00 × 6.76 m. Ninguna trabe cruza el cubo de la escalera ni el de elevadores.",
+   "Sismo: W ≈ 4,881 t y cortante basal ≈ 521 t (10.7 % W) con c = 0.32 supuesto; confirmar con el espectro del sitio (MDOC-CFE 2015) y revisar distorsiones de entrepiso.",
+   "Cimentación: las zapatas aisladas calculadas de 3.80 m se traslapan → losa de cimentación con contratrabes 42 × 85 cm con q_adm supuesta de 15 t/m²; evaluar pilas. Se requiere estudio de mecánica de suelos.",
+   "Instalaciones: dotación 21.6 m³/día (144 hab.), cisterna de 76 m³ (2 días + 32.8 m³ contra incendio), hidroneumático dúplex, colector Ø 200 mm, 6 bajadas pluviales Ø 100 mm para 26.0 L/s; demanda 136.5 kVA con acometida en media tensión y transformador de 225 kVA; gas LP en tanque estacionario de 5,000 L con medidor por departamento; bombas contra incendio, gabinetes @ 30 m y detección de humo.",
+   "Por confirmar: factibilidades de CESPT y CFE, estudio de mecánica de suelos y espectro sísmico; memoria de cálculo definitiva y firma de DRO y corresponsables."
+  ]
+ },
+ "revision": {
+  "observaciones": [
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   }
+  ],
+  "errores": 0,
+  "avisos": 6
+ },
+ "ejecutivo": {
+  "laminas": [
+   {
+    "clave": "E-01",
+    "titulo": "Planta de cimentación",
+    "disciplina": "Estructural"
+   },
+   {
+    "clave": "E-02",
+    "titulo": "Planta estructural",
+    "disciplina": "Estructural"
+   },
+   {
+    "clave": "IH-01",
+    "titulo": "Instalación hidráulica y contra incendio",
+    "disciplina": "Instalaciones"
+   },
+   {
+    "clave": "IS-01",
+    "titulo": "Instalación sanitaria y pluvial",
+    "disciplina": "Instalaciones"
+   },
+   {
+    "clave": "IE-01",
+    "titulo": "Instalación eléctrica",
+    "disciplina": "Instalaciones"
+   },
+   {
+    "clave": "IG-01",
+    "titulo": "Instalación de gas LP",
+    "disciplina": "Instalaciones"
+   }
+  ],
+  "coordinacion": null,
+  "nivel": "Proyecto ejecutivo nivel básico",
+  "documentos": [
+   "Juego de planos (PDF y DXF)"
+  ]
+ },
+ "generado_por": "híbrido (Claude + motor)"
+}
