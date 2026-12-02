@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-02-edificio-contemporanea",
+  "fecha": "2026-12-02",
+  "nombre": "Torre Parteluz",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Contemporánea",
+  "area": 4992.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-01-edificio-tropical-moderna",
   "fecha": "2026-12-01",
   "nombre": "Torre Brisa Teca",
