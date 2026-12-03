@@ -381,6 +381,21 @@ def electrica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
         dx.rect(med[0] - 0.3, med[1], 0.6, 0.4, "IE-TABLEROS")
         dx.texto((med[0] - 2.2, med[1] + 0.1), "MEDICIÓN CFE", 0.18, "I-TEXTO")
         dx.linea((med[0], med[1] + 0.4), tab, "IE-CIRCUITOS")
+    # vivienda plurifamiliar: un centro de carga por departamento (medidor CFE individual), en su vestíbulo,
+    # alimentado desde el tablero de servicios del nivel; los locales comunes siguen al tablero del nivel.
+    # (antes todos los locales del nivel, de 6 departamentos, llegaban al mismo tablero TAB. Nn)
+    cc = {}
+    if blq.get("uso") == "habitacional":
+        uds = sorted({c.get("unidad") for c in hojas if c.get("unidad") is not None}, key=str)
+        if len(uds) > 1:
+            for u in uds:
+                rs = [c for c in hojas if c.get("unidad") == u]
+                v = next((c for c in rs if c["t"] == "circ"), None) or max(rs, key=lambda c: c["w"] * c["d"])
+                p = (v["x"] + ox + v["w"] / 2, v["y"] + oy + v["d"] / 2)
+                dx.rect(p[0] - 0.2, p[1] - 0.12, 0.4, 0.24, "IE-TABLEROS")
+                dx.texto((p[0] - 0.3, p[1] + 0.2), "CC", 0.15, "I-TEXTO")
+                dx.linea(tab, p, "IE-CIRCUITOS")
+                cc[u] = p
     nlum = 0
     for c in hojas:
         n, nx, ny = _luminarias(c, blq)
@@ -394,7 +409,7 @@ def electrica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
                 nlum += 1
         cen = (c["x"] + ox + c["w"] / 2, c["y"] + oy + c["d"] / 2)
         if len(hojas) <= 80:
-            dx.linea(tab, cen, "IE-CIRCUITOS")
+            dx.linea(cc.get(c.get("unidad"), tab), cen, "IE-CIRCUITOS")
         # contactos sobre el perímetro
         sep = 3.5 if blq["uso"] == "habitacional" else 6.0
         per = 2 * (c["w"] + c["d"])
