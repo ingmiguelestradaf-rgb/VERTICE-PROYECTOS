@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-03-edificio-nordica",
+  "fecha": "2026-12-03",
+  "nombre": "Torre Pino Alto",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Nórdica (Escandinava)",
+  "area": 7020.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-02-edificio-contemporanea",
   "fecha": "2026-12-02",
   "nombre": "Torre Parteluz",
