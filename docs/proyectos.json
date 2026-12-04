@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-04-edificio-parametrica",
+  "fecha": "2026-12-04",
+  "nombre": "Torre Duna",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Paramétrica / Orgánica",
+  "area": 9360.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-03-edificio-nordica",
   "fecha": "2026-12-03",
   "nombre": "Torre Pino Alto",
