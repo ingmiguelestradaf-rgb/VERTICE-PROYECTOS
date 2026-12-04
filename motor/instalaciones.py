@@ -31,11 +31,13 @@ def _diam(q_ls, v=1.5):
 
 
 def diam_um(um):
-    """Diámetro nominal (mm) por unidades mueble — criterio práctico de vivienda (CPVC/PPR, v ≤ 2 m/s)."""
+    """Diámetro nominal (mm) por unidades mueble — criterio práctico de vivienda (CPVC/PPR, v ≤ 2 m/s).
+    Arriba de 120 UM se dimensiona con el gasto de Hunter a v ≤ 2 m/s (mínimo 51 mm): antes el diámetro se topaba en
+    51 mm y en edificios y hoteles (≈ 1,000 UM, Hunter ≈ 12 L/s) la alimentación general quedaba a ≈ 5.8 m/s."""
     for lim, d in ((3, 13), (10, 19), (30, 25), (60, 32), (120, 38)):
         if um <= lim:
             return d
-    return 51
+    return max(51, _diam(_hunter(um), 2.0))
 
 
 def _hunter(um):
