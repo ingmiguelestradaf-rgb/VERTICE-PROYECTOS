@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-05-edificio-colonial-mexicana",
+  "fecha": "2026-12-05",
+  "nombre": "Torre Portal de Cantera",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Colonial mexicana",
+  "area": 6864.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-04-edificio-parametrica",
   "fecha": "2026-12-04",
   "nombre": "Torre Duna",
