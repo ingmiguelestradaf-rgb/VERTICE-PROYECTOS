@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-06-edificio-high-tech",
+  "fecha": "2026-12-06",
+  "nombre": "Torre Nodo",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "High-Tech",
+  "area": 9360.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-05-edificio-colonial-mexicana",
   "fecha": "2026-12-05",
   "nombre": "Torre Portal de Cantera",
