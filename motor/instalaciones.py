@@ -218,6 +218,12 @@ def _L(dx, a, b, capa, primero="x"):
 
 def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
     t = blq["x"] + ox + 0.45, blq["y"] + oy + 0.45
+    # montante de alimentación (SAF / SAC): en el ducto de instalaciones del nivel tipo y en el cuarto de máquinas de
+    # planta baja, que están en la misma posición del núcleo. Antes subía por la esquina del bloque, que en edificios
+    # cae dentro de la recámara principal del departamento de esquina en todos los niveles.
+    duct = next((c for c in cuartos if not c["contenedor"] and any(k in c["n"].lower() for k in ("ducto de instalaciones", "cuarto de máquinas"))), None)
+    if duct:
+        t = duct["x"] + ox + 0.45, duct["y"] + oy + 0.45
     hum = [c for c in cuartos if es_humedo(c)]
     if nivel_idx == 0:
         if primero_global:
@@ -230,7 +236,7 @@ def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
             dx.polilinea([toma, (toma[0], cis[1] - 0.8)], "IH-AGUA-FRIA")
             dx.circulo((cis[0] + 1.4, cis[1]), 0.3, "IH-EQUIPOS")
             dx.texto((cis[0] + 1.8, cis[1]), "HN", 0.18, "I-TEXTO")
-            dx.linea((cis[0] + 1.1, cis[1]), t, "IH-AGUA-FRIA")
+            _L(dx, (cis[0] + 1.1, cis[1]), t, "IH-AGUA-FRIA")
         else:
             dx.linea((t[0], blq["y"] + oy - 2.0), t, "IH-AGUA-FRIA")
     dx.circulo(t, 0.15, "IH-EQUIPOS")
@@ -248,10 +254,12 @@ def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
         if (calp or nivel_idx) and ("Cocina" in c["n"] or "Baño" in c["n"] or "Regadera" in c["n"] or "Lavander" in c["n"] or "Vestidor" in c["n"]):
             q = (p[0] + 0.25, p[1] + 0.25)
             _L(dx, (t[0] + 0.25, t[1] + 0.25) if nivel_idx else calp, q, "IH-AGUA-CALIENTE", "x")
-    # contra incendio
+    # contra incendio: gabinetes sólo en circulaciones y locales comunes, nunca dentro de una unidad (departamento o
+    # habitación). Antes el vestíbulo de cada departamento (tipo "circ") recibía un GCI y el nivel tipo de edificios
+    # mostraba 6 gabinetes dentro de las viviendas además de los del pasillo común.
     if proy.get("_ci"):
         for c in cuartos:
-            if c["t"] in ("circ", "grande") and not c["contenedor"]:
+            if c["t"] in ("circ", "grande") and not c["contenedor"] and c.get("unidad") is None:
                 n = max(1, int(max(c["w"], c["d"]) // 30))
                 for k in range(n):
                     if c["w"] >= c["d"]:
@@ -374,7 +382,10 @@ def pluvial(dx, proy, blq, ox, oy, n_baj, pts=None):
 
 def electrica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
     hojas = [c for c in cuartos if not c["contenedor"]]
-    ent = min(hojas, key=lambda c: (c["y"], -c["x"]))
+    # tablero general / de servicios del nivel: en el cuarto eléctrico si el nivel lo tiene (edificios); si no, en el
+    # local más cercano al frente. Antes en edificios caía en la esquina sureste, dentro de la recámara 2 del
+    # departamento de esquina en cada nivel tipo y en el local comercial 2 en planta baja.
+    ent = next((c for c in hojas if "cuarto eléctrico" in c["n"].lower()), None) or min(hojas, key=lambda c: (c["y"], -c["x"]))
     tab = (ent["x"] + ox + ent["w"] - 0.4, ent["y"] + oy + 0.6)
     dx.rect(tab[0] - 0.25, tab[1] - 0.15, 0.5, 0.3, "IE-TABLEROS")
     dx.texto((tab[0] - 0.3, tab[1] + 0.25), "TABLERO" if nivel_idx == 0 else f"TAB. N{nivel_idx}", 0.18, "I-TEXTO")
