@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-07-edificio-minimalista",
+  "fecha": "2026-12-07",
+  "nombre": "Torre Silencio",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Minimalista",
+  "area": 12168.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-06-edificio-high-tech",
   "fecha": "2026-12-06",
   "nombre": "Torre Nodo",
