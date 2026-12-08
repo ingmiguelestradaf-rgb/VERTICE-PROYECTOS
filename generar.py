@@ -111,8 +111,11 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
                                           cm=100 if teja else 30, alero=al,
                                           pend=round(planos.altura_cubierta(blq, corr) / span, 3),
                                           rasgos=[r_ for r_ in corr["rasgos"] if r_ in ("porche", "pergola")])
-            # tanque de gas LP a nivel de patio posterior, junto a la colindancia oriente y a >= 3 m de la fachada
-            libre = plan["terreno"]["fondo"] - (blq["y"] + blq["d"])
+        if corr["cubierta"] not in ("plana", "plana_pretil") and planos.altura_cubierta(blq, corr) > 0:
+            # tanque de gas LP a nivel de patio posterior, junto a la colindancia oriente y a >= 3 m de la fachada.
+            # También en edificios de marcos con cubierta inclinada o curva (antes sólo en vivienda de mampostería: IG-01
+            # de edificios dibujaba el tanque de 5,000 L "en azotea" bajo la lámina a una agua, dos aguas o bóveda)
+            libre = (plan.get("terreno") or proy["terreno"])["fondo"] - (blq["y"] + blq["d"])
             blq["tanque_gas"] = [round(blq["x"] + blq["w"] - 0.6, 2),
                                  round(blq["y"] + blq["d"] + max(1.2, min(3.6, libre - 1.0)), 2)]
     nombre = spec.get("nombre") or f"{plan['tipologia_nombre']} {plan['corriente_nombre']}"

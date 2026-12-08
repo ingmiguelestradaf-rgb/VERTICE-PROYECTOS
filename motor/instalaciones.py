@@ -230,13 +230,28 @@ def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
             toma = (blq["x"] + ox + 0.6, oy)
             dx.rect(toma[0] - 0.3, toma[1] + 0.1, 0.6, 0.4, "IH-EQUIPOS")
             dx.texto((toma[0] + 0.5, toma[1] + 0.2), "MEDIDOR CESPT", 0.18, "I-TEXTO")
-            cis = (blq["x"] + ox + 1.6, blq["y"] + oy + 1.4)
-            dx.rect(cis[0] - 1.0, cis[1] - 0.8, 2.0, 1.6, "IH-EQUIPOS")
-            dx.texto((cis[0] - 0.9, cis[1] - 0.2), "CISTERNA", 0.18, "I-TEXTO")
-            dx.polilinea([toma, (toma[0], cis[1] - 0.8)], "IH-AGUA-FRIA")
-            dx.circulo((cis[0] + 1.4, cis[1]), 0.3, "IH-EQUIPOS")
-            dx.texto((cis[0] + 1.8, cis[1]), "HN", 0.18, "I-TEXTO")
-            _L(dx, (cis[0] + 1.1, cis[1]), t, "IH-AGUA-FRIA")
+            maq = duct if duct and "máquinas" in duct["n"].lower() else None
+            if maq and blq["y"] >= 2.5:
+                # Edificios: cisterna enterrada fuera del desplante (bajo el patio de acceso / estacionamiento, frente
+                # al cuarto de máquinas) y equipo hidroneumático dentro del cuarto de máquinas. Antes ambos se dibujaban
+                # en la esquina del bloque, que en edificios cae dentro del local comercial 1.
+                cis = (blq["x"] + ox + 1.6, blq["y"] + oy - 1.4)
+                dx.rect(cis[0] - 1.0, cis[1] - 0.8, 2.0, 1.6, "IH-EQUIPOS")
+                dx.texto((cis[0] - 0.9, cis[1] - 0.2), "CISTERNA ENT.", 0.18, "I-TEXTO")
+                dx.polilinea([toma, (toma[0], cis[1] - 0.8)], "IH-AGUA-FRIA")
+                hn = (maq["x"] + ox + maq["w"] - 0.5, maq["y"] + oy + maq["d"] / 2)
+                dx.circulo(hn, 0.3, "IH-EQUIPOS")
+                dx.texto((hn[0] - 0.2, hn[1] + 0.45), "HN", 0.18, "I-TEXTO")
+                _L(dx, (cis[0] + 1.0, cis[1]), hn, "IH-AGUA-FRIA")
+                _L(dx, hn, t, "IH-AGUA-FRIA")
+            else:
+                cis = (blq["x"] + ox + 1.6, blq["y"] + oy + 1.4)
+                dx.rect(cis[0] - 1.0, cis[1] - 0.8, 2.0, 1.6, "IH-EQUIPOS")
+                dx.texto((cis[0] - 0.9, cis[1] - 0.2), "CISTERNA", 0.18, "I-TEXTO")
+                dx.polilinea([toma, (toma[0], cis[1] - 0.8)], "IH-AGUA-FRIA")
+                dx.circulo((cis[0] + 1.4, cis[1]), 0.3, "IH-EQUIPOS")
+                dx.texto((cis[0] + 1.8, cis[1]), "HN", 0.18, "I-TEXTO")
+                _L(dx, (cis[0] + 1.1, cis[1]), t, "IH-AGUA-FRIA")
         else:
             dx.linea((t[0], blq["y"] + oy - 2.0), t, "IH-AGUA-FRIA")
     dx.circulo(t, 0.15, "IH-EQUIPOS")
