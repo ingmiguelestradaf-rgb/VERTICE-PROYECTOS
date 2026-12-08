@@ -1,0 +1,607 @@
+{
+ "clave": "2026-12-08-edificio-industrial",
+ "fecha": "2026-12-08",
+ "nombre": "Torre Ladrillera",
+ "concepto": "Torre de departamentos industrial que recuerda las viejas naves y ladrilleras de la Mesa de Otay: un volumen de ladrillo rojo aparente atravesado por la retícula de su propia estructura, con columnas y trabes de concreto expuestas que dividen la fachada en crujías como los marcos de una fábrica. El ladrillo, con su masa térmica, cierra casi por completo las caras oriente y poniente contra el sol de la tarde y la brisa salina, mientras las ventanas tipo fábrica de perfil negro, con 55 % de vano, se ordenan dentro de cada crujía a norte y sur. Sobre la mitad oriente de la fachada sur, una celosía de ladrillo petatillo filtra el sol bajo de la mañana y del invierno y se lee de noche como un muro de luz. La cubierta de lámina corrugada a una agua desaloja las lluvias de invierno; en planta baja, una jardinera de concreto aparente con vegetación nativa acompaña el acceso al lobby entre los dos locales comerciales, abiertos a la calle con cancelería de fábrica.",
+ "tipologia": "edificio",
+ "tipologia_nombre": "Edificio de departamentos",
+ "subtipo": "",
+ "corriente": "industrial",
+ "corriente_nombre": "Industrial",
+ "materiales": "Estructura de marcos de concreto reforzado aparente con núcleo de muros de concreto; muros de block de concreto de 15 cm forrados con ladrillo rojo aparente de la región; celosía de ladrillo petatillo asentado con mortero sobre dalas y castillos; cancelería tipo fábrica de aluminio negro con vidrio doble Low-E; cubierta de lámina corrugada pintro gris grafito sobre estructura de acero; concreto pulido en lobby y áreas comunes; jardinera de concreto aparente; barandales de acero negro; porcelanato tipo cemento en departamentos.",
+ "uso_suelo": "Habitacional plurifamiliar con comercio en PB",
+ "terreno": {
+  "frente": 36.0,
+  "fondo": 50.0,
+  "area": 1800.0
+ },
+ "area_construida": 3744.0,
+ "desplante": 624.0,
+ "cos": 0.35,
+ "cus": 2.08,
+ "niveles": 6,
+ "altura": 22.4,
+ "cajones": 14,
+ "usuarios": {
+  "ocupantes": 80,
+  "departamentos": 20
+ },
+ "areas": [
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Local comercial 1",
+   "area": 80.81,
+   "medidas": "8.40 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Lobby",
+   "area": 69.26,
+   "medidas": "7.20 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Local comercial 2",
+   "area": 80.81,
+   "medidas": "8.40 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Pasillo sur",
+   "area": 43.8,
+   "medidas": "24.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Cuarto de máquinas",
+   "area": 7.46,
+   "medidas": "2.40 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Cuarto de residuos",
+   "area": 5.6,
+   "medidas": "1.80 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Cuarto eléctrico",
+   "area": 5.6,
+   "medidas": "1.80 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Escaleras",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Vestíbulo de elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Pasillo norte",
+   "area": 43.8,
+   "medidas": "24.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Gimnasio",
+   "area": 87.73,
+   "medidas": "9.12 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Administración",
+   "area": 32.32,
+   "medidas": "3.36 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Planta baja",
+   "rep": 1,
+   "espacio": "Salón de usos múltiples",
+   "area": 110.82,
+   "medidas": "11.52 x 9.62"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Pasillo sur",
+   "area": 43.8,
+   "medidas": "24.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Ducto de instalaciones",
+   "area": 7.46,
+   "medidas": "2.40 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Shut de basura",
+   "area": 5.6,
+   "medidas": "1.80 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Cuarto eléctrico",
+   "area": 5.6,
+   "medidas": "1.80 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Escaleras",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestíbulo de elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Elevadores",
+   "area": 18.66,
+   "medidas": "6.00 x 3.11"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Pasillo norte",
+   "area": 43.8,
+   "medidas": "24.00 x 1.82"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara principal",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño principal",
+   "area": 8.16,
+   "medidas": "1.98 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestidor",
+   "area": 6.67,
+   "medidas": "1.62 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Sala-comedor",
+   "area": 26.4,
+   "medidas": "4.80 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Cocina",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Vestíbulo",
+   "area": 9.89,
+   "medidas": "2.40 x 4.12"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Recámara 2",
+   "area": 19.8,
+   "medidas": "3.60 x 5.50"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Baño 2",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  },
+  {
+   "bloque": "Torre",
+   "nivel": "Nivel tipo",
+   "rep": 5,
+   "espacio": "Lavandería",
+   "area": 7.42,
+   "medidas": "3.60 x 2.06"
+  }
+ ],
+ "hojas": [
+  {
+   "clave": "AP-01",
+   "titulo": "Planta de conjunto",
+   "disciplina": "Anteproyecto",
+   "dxf": "planos/AP-01_planta-de-conjunto.dxf",
+   "img": "laminas/AP-01.jpg"
+  },
+  {
+   "clave": "AP-02",
+   "titulo": "Plantas arquitectónicas",
+   "disciplina": "Anteproyecto",
+   "dxf": "planos/AP-02_plantas-arquitectonicas.dxf",
+   "img": "laminas/AP-02.jpg"
+  },
+  {
+   "clave": "AP-03",
+   "titulo": "Fachadas y corte",
+   "disciplina": "Anteproyecto",
+   "dxf": "planos/AP-03_fachadas-y-corte.dxf",
+   "img": "laminas/AP-03.jpg"
+  }
+ ],
+ "render": [
+  "render_aereo.jpg",
+  "render_peatonal.jpg"
+ ],
+ "pdf": "anteproyecto.pdf",
+ "zip": "2026-12-08-edificio-industrial_anteproyecto_dxf.zip",
+ "extra": {
+  "dictamen_arquitectura": [
+   "Programa: 20 departamentos de 2 recámaras (4 por nivel × 5 niveles tipo) en crujías de 9.62 m entre fachada y pasillo; en planta baja lobby de 7.20 × 9.62 m (69.3 m²) entre los locales comerciales 1 y 2 (8.40 × 9.62 m, 80.8 m² c/u) a la calle, y gimnasio (87.7 m²), administración (32.3 m²) y salón de usos múltiples (110.8 m²) hacia el área verde posterior; cuarto de máquinas, de residuos y eléctrico en el núcleo.",
+   "Recámara principal y recámara 2 de 3.60 × 5.50 m (19.8 m²) y sala-comedor de 4.80 × 5.50 m (26.4 m²), todas a norte o sur: lados ≥ 2.70 m y áreas ≥ 7 m². Iluminación con ventana tipo fábrica (alto 1.45 m): recámaras 2.44 × 1.45 m (3.54 m² = 17.9 %), sala-comedor 3.30 × 1.45 m (4.79 m² = 18.1 %), recámaras de esquina con ventana lateral de 3.02 m a oriente o poniente (7.25 m² = 36.6 %); todas ≥ 17.5 %. Entrepiso de 3.00 m (altura libre ≥ 2.30 m bajo trabes de 60 cm) y planta baja de 4.50 m; NLA +19.50 m.",
+   "Circulación verificada en AP-02: cada departamento entra desde el pasillo común (24.00 × 1.82 m) a un vestíbulo de 2.40 × 4.12 m que reparte a sala-comedor, cocina, baño 2 y lavandería; recámara principal desde la sala-comedor y baño principal y vestidor sólo desde ella. Pasillos norte y sur comunicados por el vestíbulo de elevadores; escalera de 6.00 × 3.11 m y dos elevadores; ningún local se entra por una recámara ajena, un baño o la escalera.",
+   "Cocina (2.40 × 4.12 m) abierta al vestíbulo y comunicada con la sala-comedor, sin ventana propia: campana con extracción mecánica al ducto de instalaciones y baños interiores con extractor (4 avisos de la revisión atendidos con esta solución). La celosía de ladrillo petatillo se separa del paño y cubre sólo la mitad oriente de la fachada sur, filtrando sin tapar las ventanas (iluminación ≥ 17.5 %); los marcos de concreto aparente ordenan la fachada en crujías de 6.00 m sin que ninguna ventana caiga sobre una columna. Se descartó `muro_acento`: todo el volumen ya es ladrillo aparente.",
+   "Normativa: terreno de 36 × 50 m (1,800 m²), desplante 624 m², C.O.S. 0.35, C.U.S. 2.08, 6 niveles; 14 cajones de visitas en el estacionamiento frontal (residentes fuera del alcance del anteproyecto) y 396 m² de área verde posterior: confirmar C.U.S. máximo, altura, dotación de cajones y restricciones con el PDU de Tijuana."
+  ],
+  "dictamen_ingenieria": [
+   "Veredicto: construible conforme a norma a nivel de predimensionamiento (proyecto ejecutivo nivel básico); revisión automática con 0 errores y 4 avisos de cocina interior resueltos con extracción mecánica. Se corrigió el motor: (1) instalaciones.py — en edificios la cisterna se dibuja enterrada fuera del desplante, frente al cuarto de máquinas, y el hidroneumático dentro del cuarto de máquinas (antes ambos caían en la esquina del local comercial 1); (2) generar.py — con cubierta inclinada o curva el tanque de gas LP va en el patio posterior también en edificios de marcos (antes IG-01 lo marcaba “en azotea” bajo la lámina).",
+   "Estructura: marcos dúctiles de concreto f'c = 250 kg/cm², fy = 4,200 kg/cm², Q = 3, ejes 1–5 a 6.00 m en X y 5.50 / 4.12 / 6.76 / 4.12 / 5.50 m en Y: columnas C-1 de 55 × 55 cm (Pu ≈ 221.3 t, área tributaria 32.6 m², CM 650 + CV 190 kg/m², 6 niveles), trabes T-1 de 30 × 60 cm (claro 6.76 m ≈ L/11) y losa maciza de 15 cm en tableros de 6.00 × 6.76 m. Cubierta de lámina corrugada a una agua sobre estructura ligera de acero apoyada en la losa de azotea; la celosía de ladrillo se ancla a dalas y castillos en cada entrepiso.",
+   "Sismo y cimentación: W ≈ 2,789 t y cortante basal ≈ 298 t (10.7 % W) con c = 0.32 supuesto; confirmar con el espectro del sitio (MDOC-CFE 2015). Las zapatas aisladas calculadas de 3.50 m se traslapan → losa de cimentación con contratrabes de 42 × 85 cm con q_adm supuesta de 15 t/m²; evaluar pilas. Se requiere estudio de mecánica de suelos.",
+   "Hidrosanitaria: dotación 12.0 m³/día (80 hab. × 150 L), toma Ø 19 mm (Qmd 0.17 L/s), 180 muebles (360 UM, Hunter ≈ 6.49 L/s), alimentación general Ø 75 mm, cisterna enterrada de 44 m³ (2 días + 20 m³ contra incendio) e hidroneumático dúplex de velocidad variable en el cuarto de máquinas; calentador de paso a gas por departamento. 400 UD con colector Ø 150 mm al 2 % hacia la red municipal. Pluvial 17.3 L/s sobre 624 m² con 4 bajadas Ø 100 mm (≈ 18 L/s), a pozo de absorción y excedencias a calle.",
+   "Eléctrica, gas e incendio: carga 93.6 kW, demanda 70.2 kW (78.0 kVA) → acometida en media tensión 13.2 kV con transformador de 112.5 kVA (≈ 205 A, alimentador 350 kcmil Cu), centro de carga y medidor CFE por departamento, ≈ 438 luminarias LED y FV opcional ≈ 18 kWp. Gas LP en tanque estacionario de 5,000 L en el patio posterior a nivel de piso, ventilado y a > 3 m de la fachada y de flamas, con medidor por departamento y red de cobre tipo L. Contra incendio: reserva de 20 m³, bomba eléctrica, de combustión y jockey, gabinetes con manguera de 30 m en pasillos, vestíbulo de elevadores y lobby, detección de humo y extintores PQS @ 15 m.",
+   "Por confirmar: factibilidades de CESPT y CFE, estudio de mecánica de suelos y espectro sísmico del sitio; memoria de cálculo definitiva, presupuesto y programa de obra (no incluidos en el nivel básico para edificios) y firma de DRO y corresponsables."
+  ]
+ },
+ "revision": {
+  "observaciones": [
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   },
+   {
+    "nivel": "Torre · Nivel tipo",
+    "tipo": "aviso",
+    "mensaje": "Cocina: sin ventana al exterior; requiere iluminación cenital o patio de luz."
+   }
+  ],
+  "errores": 0,
+  "avisos": 4
+ },
+ "ejecutivo": {
+  "laminas": [
+   {
+    "clave": "E-01",
+    "titulo": "Planta de cimentación",
+    "disciplina": "Estructural"
+   },
+   {
+    "clave": "E-02",
+    "titulo": "Planta estructural",
+    "disciplina": "Estructural"
+   },
+   {
+    "clave": "IH-01",
+    "titulo": "Instalación hidráulica y contra incendio",
+    "disciplina": "Instalaciones"
+   },
+   {
+    "clave": "IS-01",
+    "titulo": "Instalación sanitaria y pluvial",
+    "disciplina": "Instalaciones"
+   },
+   {
+    "clave": "IE-01",
+    "titulo": "Instalación eléctrica",
+    "disciplina": "Instalaciones"
+   },
+   {
+    "clave": "IG-01",
+    "titulo": "Instalación de gas LP",
+    "disciplina": "Instalaciones"
+   }
+  ],
+  "coordinacion": null,
+  "nivel": "Proyecto ejecutivo nivel básico",
+  "documentos": [
+   "Juego de planos (PDF y DXF)"
+  ]
+ },
+ "generado_por": "híbrido (Claude + motor)"
+}

@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-08-edificio-industrial",
+  "fecha": "2026-12-08",
+  "nombre": "Torre Ladrillera",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Industrial",
+  "area": 3744.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-07-edificio-minimalista",
   "fecha": "2026-12-07",
   "nombre": "Torre Silencio",
