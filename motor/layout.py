@@ -337,9 +337,10 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
             for k in range(n):
                 cen = i + paso * (k + 0.5)
                 aw = min(ancho / n if n > 1 else ancho, paso - 0.6)
-                vanos.append(dict(tipo="ventana", eje=eje, c=c, a=round(cen - aw / 2, 3),
-                                  b=round(cen + aw / 2, 3), lado=lado, cuarto=r["n"],
-                                  alta=r["t"] == "humedo"))
+                for a_, b_ in _sin_columna(blq, eje, cen - aw / 2, cen + aw / 2, i, f):
+                    vanos.append(dict(tipo="ventana", eje=eje, c=c, a=round(a_, 3),
+                                      b=round(b_, 3), lado=lado, cuarto=r["n"],
+                                      alta=r["t"] == "humedo"))
     # acceso principal al bloque si nada da al frente
     if piso_idx == 0 and blq.get("z0", 0) == 0 and not any(v["tipo"] in ("porton", "puerta_ext") and v.get("lado") == "S" for v in vanos):
         frente = [r for r in hojas if abs(r["y"] - blq["y"]) < EPS and r["t"] in ("circ", "social", "grande")]
@@ -358,6 +359,36 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
         c["piso"] = piso_idx
         c["ultimo"] = piso_idx == len(blq["niveles"]) - 1
     return cuartos, vanos
+
+
+COLUMNA_LIBRE = 0.35     # medio ancho de macizo que se deja a cada lado del eje de una columna en fachada (C ≤ 60 cm)
+
+
+def _sin_columna(blq, eje, a, b, i, f):
+    """Tramos de ventana que no cruzan una columna de fachada. En edificios de marcos con ejes fijados por el programa
+    (blq["ejes_x"/"ejes_y"]) la columna de medio departamento cae al centro de la sala-comedor: antes la ventana
+    de 2.75 m pasaba por encima de la columna de 50 cm en ambas fachadas. Ahora la ventana se parte en dos hojas
+    con un macizo de 0.70 m centrado en el eje, conservando el ancho total de vidrio dentro del local (i, f)."""
+    if blq.get("sistema") != "marcos":
+        return [(a, b)]
+    ejes_ = blq.get("ejes_x") if eje == "h" else blq.get("ejes_y")
+    if not ejes_:
+        return [(a, b)]
+    o = blq["x"] if eje == "h" else blq["y"]
+    cols = [o + e for e in ejes_ if a - COLUMNA_LIBRE < o + e < b + COLUMNA_LIBRE]
+    if not cols:
+        return [(a, b)]
+    xc = cols[0]
+    lo, hi = i + 0.3, f - 0.3
+    mitad = (b - a) / 2
+    izq = (max(lo, xc - COLUMNA_LIBRE - mitad), xc - COLUMNA_LIBRE)
+    der = (xc + COLUMNA_LIBRE, min(hi, xc + COLUMNA_LIBRE + mitad))
+    # lo que no cabe de un lado se pasa al otro
+    falta = mitad - (izq[1] - izq[0])
+    der = (der[0], min(hi, der[1] + max(0.0, falta)))
+    falta = mitad - (der[1] - der[0])
+    izq = (max(lo, izq[0] - max(0.0, falta)), izq[1])
+    return [t for t in (izq, der) if t[1] - t[0] >= 0.6]
 
 
 def _lados(r, v):

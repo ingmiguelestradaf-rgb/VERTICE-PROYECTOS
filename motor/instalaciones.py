@@ -464,6 +464,71 @@ def tanque_gas(blq):
     return (blq["x"] + blq["w"] - 1.2, blq["y"] + blq["d"] - 1.2)
 
 
+GAS_PROHIBIDO = ("elevador", "eléctrico", "electrico", "escalera", "shut", "basura", "transformador", "subestación")
+
+
+def _cruza(seg, c, ox, oy, m=0.05):
+    """¿El segmento ortogonal seg cruza el interior del local c?"""
+    (x1, y1), (x2, y2) = seg
+    ax0, ax1 = c["x"] + ox + m, c["x"] + ox + c["w"] - m
+    ay0, ay1 = c["y"] + oy + m, c["y"] + oy + c["d"] - m
+    return max(min(x1, x2), ax0) <= min(max(x1, x2), ax1) and max(min(y1, y2), ay0) <= min(max(y1, y2), ay1)
+
+
+def ruta_gas_perimetral(blq, cuartos, destino, tq, p, ox, oy, e=0.5):
+    """Ruta de gas LP en edificios con tanque en patio: la tubería sube y se distribuye visible por el exterior del
+    paño (a e = 0.50 m) y entra perpendicular a la fachada más cercana al aparato (tramo interior lo más corto posible,
+    dentro del mismo departamento) por un lado cuyo tramo interior no cruza cubos de elevador, cuarto eléctrico, escaleras ni shut de basura (NOM-004-SEDG-2004). Antes la ruta en L desde el
+    tanque bajaba por la esquina oriente atravesando el cuarto eléctrico de cada nivel y, en planta baja, cruzaba el
+    cubo de elevadores, el vestíbulo y la escalera hasta el cuarto de máquinas."""
+    X0, X1 = blq["x"] + ox - e, blq["x"] + blq["w"] + ox + e
+    Y0, Y1 = blq["y"] + oy - e, blq["y"] + blq["d"] + oy + e
+    W, D = X1 - X0, Y1 - Y0
+    per = 2 * (W + D)
+
+    def s_de(q):                      # posición sobre el anillo (sentido antihorario desde la esquina SO)
+        x, y = q
+        if abs(y - Y0) < 1e-6:
+            return x - X0
+        if abs(x - X1) < 1e-6:
+            return W + (y - Y0)
+        if abs(y - Y1) < 1e-6:
+            return W + D + (X1 - x)
+        return 2 * W + D + (Y1 - y)
+
+    esquinas = [(0.0, (X0, Y0)), (W, (X1, Y0)), (W + D, (X1, Y1)), (2 * W + D, (X0, Y1))]
+    malos = [c for c in cuartos if not c["contenedor"] and c is not destino
+             and any(k in c["n"].lower() for k in GAS_PROHIBIDO)]
+    # llegada del tanque al anillo (proyección sobre el lado más cercano)
+    ta = (min(max(tq[0], X0), X1), Y1 if tq[1] >= Y1 else Y0 if tq[1] <= Y0 else tq[1])
+    if Y0 < tq[1] < Y1:
+        ta = (X1 if tq[0] >= X1 else X0, tq[1])
+    st = s_de(ta)
+    mejor = None
+    for q in [(p[0], Y0), (p[0], Y1), (X0, p[1]), (X1, p[1])]:
+        dentro = (q, p)
+        n_malos = sum(_cruza(dentro, c, ox, oy) for c in malos)
+        # tampoco por locales de otro departamento (la tubería de cada depto entra por su propia fachada)
+        n_ajenos = sum(_cruza(dentro, c, ox, oy) for c in cuartos
+                       if not c["contenedor"] and c.get("unidad") and c.get("unidad") != destino.get("unidad"))
+        sq = s_de(q)
+        for sentido in (1, -1):
+            d_ring = (sq - st) % per if sentido == 1 else (st - sq) % per
+            costo = (n_malos, n_ajenos, d_ring + 4 * (abs(q[0] - p[0]) + abs(q[1] - p[1])))   # tramo interior penalizado
+            if mejor is None or costo < mejor[0]:
+                mejor = (costo, q, sentido, d_ring)
+    _, q, sentido, d_ring = mejor
+    pts = [tq, ta]
+    # esquinas recorridas entre ta y q en el sentido elegido
+    orden = sorted(esquinas, key=lambda ec: ((ec[0] - st) % per) if sentido == 1 else ((st - ec[0]) % per))
+    for s_e, pt in orden:
+        de = ((s_e - st) % per) if sentido == 1 else ((st - s_e) % per)
+        if 1e-6 < de < d_ring - 1e-6:
+            pts.append(pt)
+    pts += [q, p]
+    return pts
+
+
 def gas(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
     coc = [c for c in cuartos if ("Cocina" in c["n"] or "Lavander" in c["n"] or "máquinas" in c["n"]
                                   or "Cocineta" in c["n"]) and not c["contenedor"]]
@@ -478,8 +543,12 @@ def gas(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
                  0.18, "I-TEXTO")
     else:
         dx.circulo(tq, 0.12, "IG-GAS")
+    perimetral = patio and blq.get("sistema") != "mamposteria"
     for c in coc:
         p = (c["x"] + ox + c["w"] * 0.7, c["y"] + oy + c["d"] * 0.7)
-        _L(dx, tq, p, "IG-GAS", "y")
+        if perimetral:
+            dx.polilinea(ruta_gas_perimetral(blq, cuartos, c, tq, p, ox, oy), "IG-GAS")
+        else:
+            _L(dx, tq, p, "IG-GAS", "y")
         dx.rect(p[0] - 0.15, p[1] - 0.15, 0.3, 0.3, "IG-GAS")
         dx.texto((p[0] + 0.25, p[1]), "LLAVE DE PASO", 0.14, "I-TEXTO")
