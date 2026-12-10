@@ -795,8 +795,8 @@ def fachada(dx, blq, lays, corr, r_est, lado, ox, oy, materiales):
                 pa_ = max(0.0, _u(blq, lado, pe["a"]) - 0.6)
                 pb_ = L if L - _u(blq, lado, pe["b"]) < L / 2 else min(L, _u(blq, lado, pe["b"]) + 3.0)
                 dx.rect(ox + pa_, oy + 2.37, pb_ - pa_, 0.32, F)                 # viga de madera + cubierta
-                for xx in (pa_, pb_ - 0.2):
-                    dx.rect(ox + xx, oy, 0.2, 2.37, F)                           # postes de madera 20x20
+                for xx in layout.postes_porche(blq["x"] + pa_, blq["x"] + pb_, lays[0][1]):
+                    dx.rect(ox + _u(blq, lado, xx), oy, 0.2, 2.37, F)            # postes de madera 20x20 @ <= 3.60 m
                 # rótulo dentro del peralte de la viga (2.37–2.69): sobre la viga se encimaba con la celosía y bajo
                 # ella con el poste entre portones cuando el porche cubre la cochera doble; el material de la
                 # cubierta va en las notas de materiales
@@ -846,16 +846,18 @@ def fachada(dx, blq, lays, corr, r_est, lado, ox, oy, materiales):
                 u = _u(blq, lado, xv + PG["ancho_viga"])
                 dx.rect(ox + u, oy + zp, PG["ancho_viga"], hv, F)
             dx.linea((ox + _u(blq, lado, PG["x1"]), oy + zp), (ox + _u(blq, lado, PG["x0"]), oy + zp), F)
+            dx.rect(ox + _u(blq, lado, PG["x1"]), oy + zp - PG["madrina"], PG["x1"] - PG["x0"], PG["madrina"], F)
             for xx in PG["postes"]:
-                dx.rect(ox + _u(blq, lado, xx + pp), oy, pp, zp, F)
-            dx.texto((ox + L / 2, oy + zp + hv + 0.12), f"PÉRGOLA DE {layout.material_rasgo(materiales, ('pérgola', 'pergola'), 'madera termotratada').upper()} (VUELO 2.50 M)", 0.12,
+                dx.rect(ox + _u(blq, lado, xx + pp), oy, pp, zp - PG["madrina"], F)
+            dx.texto((ox + L / 2, oy + zp + hv + 0.12), f"PÉRGOLA DE {layout.material_rasgo(materiales, ('pérgola', 'pergola'), 'madera termotratada').upper()} (VUELO 2.50 M, POSTES @ {PG['claro']:.2f} M)", 0.12,
                      "A-TEXTO", centrado=True)
         elif lado in ("E", "O"):
             ua, ub = sorted((_u(blq, lado, PG["y0"]), _u(blq, lado, PG["y1"])))
             dx.linea((ox + min(ua, -1.5), oy), (ox + max(ub, L + 1.5), oy), F)
             dx.rect(ox + ua, oy + zp, ub - ua, hv, F)
             up = sorted((_u(blq, lado, PG["y_poste"]), _u(blq, lado, PG["y_poste"] + pp)))
-            dx.rect(ox + up[0], oy, pp, zp, F)
+            dx.rect(ox + up[0], oy, pp, zp - PG["madrina"], F)
+            dx.rect(ox + up[0], oy + zp - PG["madrina"], pp, PG["madrina"], F)
     # niveles
     zz = 0.0
     marcas = [(0.0, "NPT ±0.00")]

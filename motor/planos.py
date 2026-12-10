@@ -508,8 +508,8 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
                 pa_ = max(0.0, pe["a"] - blq["x"] - 0.6)
                 pb_ = L if L - (pe["b"] - blq["x"]) < L / 2 else min(L, pe["b"] - blq["x"] + 3.0)
                 dx.rect(x0 + pa_, oy + z0 + 2.37, pb_ - pa_, 0.32, "A-FACHADA")
-                for xx in (pa_, pb_ - 0.2):
-                    dx.rect(x0 + xx, oy + z0, 0.2, 2.37, "A-FACHADA")
+                for xx in layout.postes_porche(blq["x"] + pa_, blq["x"] + pb_, v0):
+                    dx.rect(x0 + xx - blq["x"], oy + z0, 0.2, 2.37, "A-FACHADA")
             if "jardinera" in corr["rasgos"]:
                 libres, cur = [], 0.0
                 for a_, b_ in sorted((v["a"] - blq["x"], v["b"] - blq["x"]) for v in v0 if v.get("lado") == "S"):

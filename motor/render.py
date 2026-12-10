@@ -270,15 +270,17 @@ def _bloque(E, blq, lay, corr, rnd):
             E.caja(px0, y - pdp, pz, px1 - px0, pdp, 0.14, corr["techo"])
             for k in range(int((px1 - px0) / 0.6) + 1):
                 E.caja(min(px0 + k * 0.6, px1 - 0.1), y - pdp, pz - 0.18, 0.1, pdp, 0.18, "#6B4B32")
-            for xx in (px0, px1 - 0.2):
+            for xx in layout.postes_porche(px0, px1, nivel_vanos[id(zs[0][2])]):
                 E.caja(xx, y - pdp, z0, 0.2, 0.2, pz - z0, "#6B4B32")
     if "pergola" in corr["rasgos"]:
         PG = layout.pergola(blq)
         zp = z0 + PG["z"]
         for xv in PG["vigas"]:
             E.caja(xv, PG["y0"], zp, PG["ancho_viga"], PG["y1"] - PG["y0"], PG["viga"], "#6B4B32")
+        # viga madrina bajo las vigas, sobre los postes
+        E.caja(PG["x0"], PG["y_poste"] + 0.05, zp - PG["madrina"], PG["x1"] - PG["x0"], 0.10, PG["madrina"], "#5E4029")
         for xx in PG["postes"]:
-            E.caja(xx, PG["y_poste"], z0, PG["poste"], PG["poste"], zp - z0, "#6B4B32")
+            E.caja(xx, PG["y_poste"], z0, PG["poste"], PG["poste"], zp - PG["madrina"] - z0, "#6B4B32")
     if "estructura_aparente" in corr["rasgos"] and blq["sistema"] != "mamposteria":
         for xx in np.linspace(x, x + w, max(2, int(w / 8)) + 1):
             E.caja(xx - 0.15, y - 0.35, z0, 0.3, 0.3, ztop - z0 + 0.3, ac)

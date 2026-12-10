@@ -192,14 +192,15 @@ def por_cotizar(blq, lays, r, cancel, q, cc, rasgos=(), piso=None, materiales=""
         if "pergola" in cl["rasgos"]:
             from .. import layout as _lay
             mp = _lay.material_rasgo(mats, ("pérgola", "pergola"), "madera termotratada")
-            filas.append((f"Pérgola posterior de {mp} ({blq['w']:.2f} x 2.50 m)", "lote", 1))
+            npg = len(_lay.postes_pergola(blq["x"], blq["w"]))
+            filas.append((f"Pérgola posterior de {mp} ({blq['w']:.2f} x 2.50 m) con viga madrina y {npg} postes de 20x20", "lote", 1))
     # rasgos de fachada que no forman parte de los generadores de obra negra (antes no se cuantificaban)
     from .. import layout
     if "porche" in rasgos or (cl and "porche" in cl["rasgos"]):
         # porche de acceso: se dibuja en AP-03, A-05 y render con cualquier cubierta; antes sólo se presupuestaba con
         # cubierta ligera inclinada, y en azoteas planas (p. ej. colonial con pretil) quedaba fuera del presupuesto
         mpo = layout.material_rasgo(mats, ("portal", "porche"), "madera termotratada")
-        filas.append((f"Porche de acceso: postes 20x20 y vigas de {mpo} con cubierta (1.80 m de fondo)", "lote", 1))
+        filas.append((f"Porche de acceso: postes 20x20 @ 3.60 m máx. y vigas de {mpo} con cubierta (1.80 m de fondo)", "lote", 1))
     if "pilotis" in rasgos and len(blq["niveles"]) > 1:
         P = layout.pilotis(blq, lays[0][1])
         filas.append((f"Marquesina de concreto armado f'c = 250 kg/cm² e = {P['losa'] * 100:.0f} cm, vuelo {P['fondo']:.2f} m, "

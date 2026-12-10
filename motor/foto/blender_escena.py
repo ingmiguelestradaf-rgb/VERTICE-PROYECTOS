@@ -401,14 +401,32 @@ for blq in E["bloques"]:
             for i in range(int((px1 - px0) / 0.6) + 1):
                 xx = min(px0 + i * 0.6, px1 - 0.1)
                 G.caja("madera", xx, y0 - pdp, pz - 0.18, xx + 0.1, y0, pz)
-            for xx in (px0, px1 - 0.2):
+            # postes a claros iguales <= 3.60 m, recorridos fuera de puertas y portones (como motor/layout.postes_porche)
+            a_, b_ = px0, px1 - 0.2
+            n_ = max(1, int(-(-(b_ - a_) // 3.6))) if b_ > a_ else 0
+            xs_ = [a_ + (b_ - a_) * k / n_ for k in range(n_ + 1)] if n_ else [a_]
+            pasos_ = [(v["a"], v["b"]) for v in blq["niveles"][0]["vanos"]
+                      if v.get("lado") == "S" and (v.get("tipo") in ("puerta_ext", "puerta")
+                                                    or (v.get("tipo") == "porton" and not v.get("vidrio")))]
+            for i in range(1, len(xs_) - 1):
+                for va, vb in pasos_:
+                    if xs_[i] + 0.2 > va - 0.05 and xs_[i] < vb + 0.05:
+                        cands = [c for c in (va - 0.25, vb + 0.05) if a_ + 0.3 <= c <= b_ - 0.3]
+                        if cands:
+                            xs_[i] = min(cands, key=lambda c: abs(c - xs_[i]))
+            for xx in sorted(set(round(q, 3) for q in xs_)):
                 G.caja("madera", xx, y0 - pdp, 0, xx + 0.2, y0 - pdp + 0.2, pz)
     if "pergola" in ras:
         # misma geometría que motor/layout.pergola (render, AP-03 y A-05): vuelo 2.50 m, postes a 2.20 m
         for i in range(int(w / 0.6)):
             G.caja("madera", x0 + i * 0.6, y0 + d, 2.7, x0 + i * 0.6 + 0.08, y0 + d + 2.5, 2.88)
-        for xx in (x0 + 0.2, x0 + w - 0.4):
-            G.caja("madera", xx, y0 + d + 2.2, 0, xx + 0.2, y0 + d + 2.4, 2.7)
+        # viga madrina 10 x 25 y postes a claros iguales <= 3.60 m (antes sólo dos postes en los extremos)
+        G.caja("madera", x0, y0 + d + 2.25, 2.45, x0 + w, y0 + d + 2.35, 2.7)
+        a_, b_ = x0 + 0.2, x0 + w - 0.4
+        n_ = max(1, int(-(-(b_ - a_) // 3.6)))
+        for k in range(n_ + 1):
+            xx = a_ + (b_ - a_) * k / n_
+            G.caja("madera", xx, y0 + d + 2.2, 0, xx + 0.2, y0 + d + 2.4, 2.45)
     if blq.get("pilotis"):
         # marquesina de concreto sobre pilotis (misma geometría que render.py, AP-03 y A-05)
         P = blq["pilotis"]

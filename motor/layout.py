@@ -497,21 +497,59 @@ def pilotis(blq, vanos_pb, sep_max=4.0):
 
 
 # Pérgola posterior de madera: vigas de 8 x 18 cm @ 60 cm con su cara superior a +2.88 (desplantadas a +2.70) que
-# vuelan 2.50 m desde la fachada norte, sobre dos postes de 20 x 20 cm. Una sola geometría para render, Blender,
-# AP-03 y A-05 (antes sólo los renders la dibujaban y Blender usaba 2.60 m de vuelo).
+# vuelan 2.50 m desde la fachada norte y se apoyan en una viga madrina de 10 x 25 cm sobre postes de 20 x 20 cm a no
+# más de 3.60 m entre ejes. Una sola geometría para render, Blender, AP-03 y A-05. Antes la pérgola corría todo el
+# ancho del bloque sobre sólo dos postes en los extremos y sin madrina: en un edificio de 36 m de frente quedaba un
+# claro de madera de ~35 m que no es construible (y en casas de 12–16 m, claros de 12–15 m).
 PERGOLA_FONDO = 2.50
 PERGOLA_Z = 2.70
 PERGOLA_VIGA = 0.18
 PERGOLA_SEP = 0.60
 PERGOLA_POSTE = 0.20
+PERGOLA_MADRINA = 0.25          # peralte de la viga madrina (ancho 0.10 m), bajo las vigas
+PERGOLA_CLARO_MAX = 3.60        # claro máximo entre postes para la madrina de madera
+
+
+def postes_pergola(x0, w, poste=PERGOLA_POSTE, claro_max=PERGOLA_CLARO_MAX):
+    """Posiciones (cara poniente) de los postes de la pérgola: uno en cada extremo y los intermedios repartidos a
+    claros iguales ≤ claro_max entre ejes."""
+    a, b = x0 + 0.2, x0 + w - 0.2 - poste
+    n = max(1, int(-(-(b - a) // claro_max)))      # número de claros
+    return [round(a + (b - a) * k / n, 3) for k in range(n + 1)]
+
+
+def postes_porche(px0, px1, vanos=(), poste=PERGOLA_POSTE, claro_max=PERGOLA_CLARO_MAX):
+    """Postes (cara poniente, x absoluta) del porche de la fachada principal: uno en cada extremo y los intermedios a
+    claros iguales <= claro_max; un poste intermedio que caiga frente a una puerta o un portón de cochera de la
+    fachada sur se recorre a la jamba más cercana para no estorbar el paso. Antes el porche llevaba sólo dos postes en los extremos:
+    en edificios cubría ~19 m de frente con un solo claro de madera, y en casas hasta 8–9 m."""
+    a, b = px0, px1 - poste
+    if b <= a:
+        return [round(a, 3)]
+    n = max(1, int(-(-(b - a) // claro_max)))
+    xs = [a + (b - a) * k / n for k in range(n + 1)]
+    # se evitan puertas y portones de cochera; frente a un aparador (portón de vidrio de local comercial) el poste no
+    # estorba el paso y se queda en su lugar para no dejar un claro de 10 m sobre el aparador
+    pasos = [(v["a"], v["b"]) for v in vanos if v.get("lado") == "S" and
+             (v.get("tipo") in ("puerta_ext", "puerta") or (v.get("tipo") == "porton" and not v.get("vidrio")))]
+    for i in range(1, len(xs) - 1):
+        for va, vb in pasos:
+            if xs[i] + poste > va - 0.05 and xs[i] < vb + 0.05:
+                izq, der = va - 0.05 - poste, vb + 0.05
+                cands = [c for c in (izq, der) if a + 0.3 <= c <= b - 0.3]
+                if cands:
+                    xs[i] = min(cands, key=lambda c: abs(c - xs[i]))
+    return sorted({round(x, 3) for x in xs})
 
 
 def pergola(blq):
     """Geometría de la pérgola posterior en coordenadas absolutas (x a lo ancho, y hacia el fondo)."""
     x0, w, y1 = blq["x"], blq["w"], blq["y"] + blq["d"]
+    postes = postes_pergola(x0, w)
+    claro = max((b - a for a, b in zip(postes, postes[1:])), default=0.0)
     return dict(x0=x0, x1=x0 + w, y0=y1, y1=y1 + PERGOLA_FONDO, z=PERGOLA_Z, viga=PERGOLA_VIGA, ancho_viga=0.08,
                 vigas=[round(x0 + k * PERGOLA_SEP, 3) for k in range(int(w / PERGOLA_SEP))],
-                postes=[round(x0 + 0.2, 3), round(x0 + w - 0.2 - PERGOLA_POSTE, 3)],
+                postes=postes, claro=round(claro, 2), madrina=PERGOLA_MADRINA,
                 y_poste=round(y1 + PERGOLA_FONDO - 0.3, 3), poste=PERGOLA_POSTE)
 
 
