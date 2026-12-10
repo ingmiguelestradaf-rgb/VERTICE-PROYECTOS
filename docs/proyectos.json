@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-10-edificio-californiana",
+  "fecha": "2026-12-10",
+  "nombre": "Torre Misión del Sol",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Californiana (Mission Revival)",
+  "area": 7488.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-09-edificio-deconstructivista",
   "fecha": "2026-12-09",
   "nombre": "Torre Fractura",
