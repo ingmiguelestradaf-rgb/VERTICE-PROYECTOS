@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-11-edificio-regionalismo-mexicano",
+  "fecha": "2026-12-11",
+  "nombre": "Edificio de departamentos Regionalismo mexicano (arquitectura emocional)",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Regionalismo mexicano (arquitectura emocional)",
+  "area": 5616.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-10-edificio-californiana",
   "fecha": "2026-12-10",
   "nombre": "Torre Misión del Sol",
