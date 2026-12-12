@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-12-edificio-japonesa",
+  "fecha": "2026-12-12",
+  "nombre": "Edificio de departamentos Japonesa contemporánea",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Japonesa contemporánea",
+  "area": 7800.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-11-edificio-regionalismo-mexicano",
   "fecha": "2026-12-11",
   "nombre": "Edificio de departamentos Regionalismo mexicano (arquitectura emocional)",
