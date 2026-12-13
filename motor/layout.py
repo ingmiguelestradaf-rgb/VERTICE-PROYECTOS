@@ -480,8 +480,20 @@ def pilotis(blq, vanos_pb, sep_max=4.0):
         if a - cur >= PILOTIS_DIAM + 0.1:
             cand.append((cur + a) / 2)
         cur = max(cur, b)
+    # Puertas y portones de cochera: ninguna columna frente a ellos (±0.15 m de holgura). Frente a un aparador de
+    # local (portón con vidrio) o a una ventana sí puede ir una columna: queda 1.20 m delante del vidrio.
+    prohib = sorted((v["a"] - r - 0.15, v["b"] + r + 0.15) for v in vanos_pb
+                    if v.get("lado") == "S" and (v["tipo"] in ("puerta_ext", "puerta")
+                                                 or (v["tipo"] == "porton" and not v.get("vidrio"))))
+
+    def libre(c):
+        for a, b in prohib:
+            if a < c < b:
+                return a if c - a <= b - c else b
+        return c
+
     cols = [x0 + r, x1 - r]
-    for _ in range(12):
+    for _ in range(40):
         cols.sort()
         gaps = [(cols[i + 1] - cols[i], i) for i in range(len(cols) - 1)]
         g, i = max(gaps)
@@ -489,9 +501,16 @@ def pilotis(blq, vanos_pb, sep_max=4.0):
             break
         mid = (cols[i] + cols[i + 1]) / 2
         dentro = [c for c in cand if cols[i] + 0.8 < c < cols[i + 1] - 0.8]
-        if not dentro:
+        if dentro:
+            cols.append(min(dentro, key=lambda c: abs(c - mid)))
+            continue
+        # Sin macizo cerca del centro del claro (p. ej. aparadores corridos de locales comerciales en edificios):
+        # antes el ciclo se detenía y la marquesina de 15 cm quedaba con claros de ~14 m sobre dos o tres pilotis,
+        # lo que no es construible. Ahora la columna va al centro del claro, recorrida fuera de puertas y portones.
+        c = libre(mid)
+        if not (cols[i] + 0.8 < c < cols[i + 1] - 0.8):
             break
-        cols.append(min(dentro, key=lambda c: abs(c - mid)))
+        cols.append(c)
     return dict(x0=x0, x1=x1, fondo=PILOTIS_FONDO, losa=PILOTIS_LOSA, diam=PILOTIS_DIAM,
                 cols=[round(c, 3) for c in sorted(cols)])
 

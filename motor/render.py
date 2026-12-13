@@ -207,7 +207,9 @@ def _bloque(E, blq, lay, corr, rnd):
                 if layout.es_cortina(corr, blq["niveles"].index(n), v):
                     z1, z2 = layout.ANTEPECHO_CORTINA, min(h - 0.35, 2.35)
                 elif "ventana_corrida" in corr["rasgos"] and not v.get("alta"):
-                    z1, z2 = 0.9, min(h - 0.3, 2.2)
+                    # misma altura que A-05 y la banda de AP-03 (0.90 a 2.35 m); antes el render la cortaba a 2.20 m y
+                    # dibujaba ventanas de 1.30 m de alto, con menos vidrio que el de proyecto (sala-comedor < 17.5 %)
+                    z1, z2 = 0.9, min(h - 0.35, 2.35)
                 col = vid
             else:
                 z1, z2 = 0.0, min(h - 0.3, 2.4 if h < 3.2 else h - 0.9)
@@ -301,7 +303,7 @@ def _bloque(E, blq, lay, corr, rnd):
             if zb <= z0:
                 continue
             vs = sorted((v["a"], v["b"]) for v in nivel_vanos[id(n)] if v["tipo"] == "ventana" and v.get("lado") == "S")
-            z1, z2 = 0.9, min(h - 0.3, 2.2)
+            z1, z2 = 0.9, min(h - 0.35, 2.35)
             if len(vs) < 2:
                 continue
             for (a1, b1), (a2, b2) in zip(vs, vs[1:]):
