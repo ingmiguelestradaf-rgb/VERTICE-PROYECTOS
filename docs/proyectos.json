@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-13-edificio-moderna-bauhaus",
+  "fecha": "2026-12-13",
+  "nombre": "Torre Cinco Puntos",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Moderna (Bauhaus / Movimiento Moderno)",
+  "area": 10296.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-12-edificio-japonesa",
   "fecha": "2026-12-12",
   "nombre": "Edificio de departamentos Japonesa contemporánea",
