@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-14-edificio-mid-century",
+  "fecha": "2026-12-14",
+  "nombre": "Torre Palm Breeze",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Mid-Century Modern",
+  "area": 7488.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-13-edificio-moderna-bauhaus",
   "fecha": "2026-12-13",
   "nombre": "Torre Cinco Puntos",
