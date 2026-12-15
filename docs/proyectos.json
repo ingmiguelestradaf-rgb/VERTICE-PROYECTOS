@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-15-edificio-mediterranea",
+  "fecha": "2026-12-15",
+  "nombre": "Edificio de departamentos Mediterránea",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Mediterránea",
+  "area": 10140.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-14-edificio-mid-century",
   "fecha": "2026-12-14",
   "nombre": "Torre Palm Breeze",
