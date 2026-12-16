@@ -1,4 +1,6 @@
 """Distribución de espacios y vanos (puertas, ventanas, portones) por nivel."""
+import math
+
 
 EPS = 1e-3
 
@@ -579,7 +581,9 @@ def altura_pretil(cubierta):
     return 0.6 if cubierta == "plana" else (1.1 if cubierta == "plana_pretil" else 0.0)
 
 
-PARTELUZ_SEP = 0.35
+PARTELUZ_SEP = 0.35          # celosía: lamas de 8 cm
+# parteluces de 15 cm: a 0.35 m tapaban 43 % del vano de cada ventana; a 0.60 m tapan 25 %
+PARTELUZ_SEP_V = 0.60
 
 
 def parteluces(blq, celosia=False, vanos=None):
@@ -589,16 +593,28 @@ def parteluces(blq, celosia=False, vanos=None):
     dentro de una ventana, la celosía arranca 0.10 m antes de su jamba poniente y la cubre completa (antes arrancaba
     a media ventana y dejaba una parte filtrada y otra expuesta al sol)."""
     x0, w = blq["x"], blq["w"]
-    n = int(w * 0.4 / PARTELUZ_SEP)
+    sep = PARTELUZ_SEP if celosia else PARTELUZ_SEP_V
+    n = int(w * 0.4 / sep)
     ini = x0 + 0.55 * w
-    fin = ini + (n - 1) * PARTELUZ_SEP
+    fin = ini + (n - 1) * sep
     for v in (vanos or []):
         if v.get("lado") == "S" and v["a"] < ini < v["b"] and v["a"] - 0.10 > x0 + 0.15:
             ini = v["a"] - 0.10
-            n = int(round((fin - ini) / PARTELUZ_SEP)) + 1
+            n = int(round((fin - ini) / sep)) + 1
             break
-    return dict(xs=[round(ini + k * PARTELUZ_SEP, 3) for k in range(n)],
-                ancho=0.08 if celosia else 0.15, y0=0.35, y1=0.10)     # y0/y1: distancia hacia la calle desde el paño
+    # mismo criterio al terminar: si el último parteluz cae dentro de una ventana sur, se prolonga hasta cubrirla completa
+    # (o se corta antes de su jamba si no cabe junto al paño oriente)
+    ancho = 0.08 if celosia else 0.15
+    for v in (vanos or []):
+        ult = ini + (n - 1) * sep
+        if v.get("lado") == "S" and v["a"] < ult + ancho < v["b"]:
+            m = math.ceil((v["b"] + 0.10 - ancho - ini) / sep) + 1
+            if ini + (m - 1) * sep + ancho > x0 + w - 0.30:
+                m = math.floor((v["a"] - 0.10 - ancho - ini) / sep) + 1
+            n = max(1, m)
+            break
+    return dict(xs=[round(ini + k * sep, 3) for k in range(n)],
+                ancho=ancho, y0=0.35, y1=0.10)     # y0/y1: distancia hacia la calle desde el paño
 
 
 VOLADO_FONDO = 1.60

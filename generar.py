@@ -12,6 +12,7 @@ import argparse
 import copy
 import datetime as dt
 import json
+import math
 import os
 import re
 import shutil
@@ -326,6 +327,15 @@ def ejecutivo_basico(carpeta, datos, proy, lays, ests, ins, sep):
                      "ig": lambda: inst.gas(h["dx"], proy, blq, cu, oxx, oyy, k, pg)}[d]()
                 H.poner(blq["w"], blq["d"], dib, f"{n['nombre'].upper()} — {blq['nombre'].upper()}")
                 primero = False
+            if d == "is" and blq["sistema"] == "marcos":
+                # planta de azotea con las bajadas pluviales: antes IS-01 de edificios se titulaba "sanitaria y pluvial"
+                # pero no ubicaba ninguna de las bajadas que pide el cálculo
+                tot = sum(b["w"] * b["d"] for b in proy["bloques"])
+                nb = max(2, math.ceil(ins["resumen"]["n_baj"] * blq["w"] * blq["d"] / tot - 1e-9))
+                pts = inst.puntos_bap_fachada(blq, [l_[1] for l_ in lays[i]], nb)
+                diam = 150 if "Ø 150" in dict((f[0], f[1]) for f in ins["pluvial"])["Bajadas"] else 100
+                H.poner(blq["w"], blq["d"], lambda ox, blq=blq, pts=pts: inst.pluvial_azotea(h["dx"], blq, pts, ox - blq["x"], -blq["y"], diam),
+                        f"AZOTEA — {blq['nombre'].upper()}")
         J.cerrar(h)
     zp = J.fin(f"{datos['clave']}_ejecutivo_dxf.zip")
     with open(os.path.join(carpeta, "estructura_e_instalaciones.json"), "w", encoding="utf-8") as f:

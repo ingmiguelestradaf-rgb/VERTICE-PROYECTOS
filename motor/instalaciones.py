@@ -346,6 +346,44 @@ def puntos_bap(blq, n_baj, ox=0.0, oy=0.0, sur_primero=False):
     return pts[:max(2, n_baj)]
 
 
+def puntos_bap_fachada(blq, vanos_niveles, n, e=0.12):
+    """Bajadas pluviales de edificios de marcos: adosadas por fuera a las fachadas oriente, poniente y norte (la
+    principal queda limpia), en macizos libres de vanos (±0.30 m) en TODOS los niveles."""
+    x, y, w, d = blq["x"], blq["y"], blq["w"], blq["d"]
+    col = set(blq.get("colindancias", []))
+    lados = [l_ for l_ in ("E", "O", "N") if l_ not in col] or ["N"]
+    reparto = {l_: 0 for l_ in lados}
+    for k in range(n):
+        reparto[lados[k % len(lados)]] += 1
+    pts = []
+    for l_, m in reparto.items():
+        ini, L = (x, w) if l_ == "N" else (y, d)
+        ocup = [(v["a"] - 0.3, v["b"] + 0.3) for vs in vanos_niveles for v in vs if v.get("lado") == l_]
+        cand = [ini + 0.35 + 0.05 * i for i in range(int((L - 0.7) / 0.05) + 1)]
+        libres = [c for c in cand if not any(a < c < b for a, b in ocup)] or cand
+        for j in range(m):
+            obj = ini + L * (j + 0.5) / m
+            c = min(libres, key=lambda q: abs(q - obj))
+            pts.append((round(c, 2), round(y + d + e, 2)) if l_ == "N" else
+                       (round(x + w + e if l_ == "E" else x - e, 2), round(c, 2)))
+    return pts
+
+
+def pluvial_azotea(dx, blq, pts, ox, oy, diam=100):
+    """Planta de azotea de IS-01 en edificios de marcos: bajadas adosadas a fachada y escurrimiento hacia ellas."""
+    x, y, w, d = blq["x"] + ox, blq["y"] + oy, blq["w"], blq["d"]
+    dx.rect(x, y, w, d, "IS-PLUVIAL")
+    plana = blq.get("pretil", 0) > 0
+    for px, py in pts:
+        p = (px + ox, py + oy)
+        dx.circulo(p, 0.2, "IS-PLUVIAL")
+        if plana:
+            dx.linea(p, (x + w / 2, y + d / 2), "IS-PLUVIAL")
+        dx.texto((p[0] + 0.3, p[1] + 0.3), f"BAP Ø{diam}", 0.3, "I-TEXTO")
+    dx.texto((x + w / 2, y + d * 0.72), "AZOTEA - PENDIENTES 2 % HACIA BAP" if plana else
+             "CUBIERTA INCLINADA O CURVA: CANALÓN A BAP", max(0.2, w / 60), "I-TEXTO", centrado=True)
+
+
 def pluvial(dx, proy, blq, ox, oy, n_baj, pts=None):
     x, y, w, d = blq["x"] + ox, blq["y"] + oy, blq["w"], blq["d"]
     dx.rect(x, y, w, d, "IS-PLUVIAL")
@@ -502,7 +540,7 @@ def ruta_gas_perimetral(blq, cuartos, destino, tq, p, ox, oy, e=0.5):
     # llegada del tanque al anillo (proyección sobre el lado más cercano)
     ta = (min(max(tq[0], X0), X1), Y1 if tq[1] >= Y1 else Y0 if tq[1] <= Y0 else tq[1])
     if Y0 < tq[1] < Y1:
-        ta = (X1 if tq[0] >= X1 else X0, tq[1])
+        ta = (X1 if tq[0] >= (X0 + X1) / 2 else X0, tq[1])
     st = s_de(ta)
     mejor = None
     for q in [(p[0], Y0), (p[0], Y1), (X0, p[1]), (X1, p[1])]:
@@ -537,13 +575,23 @@ def gas(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
     t0 = tanque_gas(blq)
     tq = (t0[0] + ox, t0[1] + oy)
     patio = "tanque_gas" in blq
+    # en edificios la tubería siempre baja y se distribuye por el exterior de la fachada: antes, con el tanque en azotea
+    # (cubierta plana), IG-01 trazaba la red en L por dentro y cruzaba el cuarto eléctrico, el cubo de elevadores, la
+    # escalera y los departamentos vecinos, contra NOM-004-SEDG
+    perimetral = blq.get("sistema") != "mamposteria"
+    azotea_ext = perimetral and not patio
     if nivel_idx == 0 and primero_global:
         dx.circulo(tq, 0.6, "IG-GAS")
-        dx.texto((tq[0] - 2.5, tq[1] + 0.8), "TANQUE ESTACIONARIO (PATIO, NPT ±0.00)" if patio else "TANQUE ESTACIONARIO (AZOTEA)",
-                 0.18, "I-TEXTO")
-    else:
+        rot = ("TANQUE ESTACIONARIO (PATIO, NPT ±0.00)" if patio else
+               "TANQUE EN AZOTEA (PROYECCIÓN)" if azotea_ext else "TANQUE ESTACIONARIO (AZOTEA)")
+        dx.texto((tq[0] - (4.2 if azotea_ext else 2.5), tq[1] - (1.0 if azotea_ext else -0.8)), rot, 0.18, "I-TEXTO")
+    elif not azotea_ext:
         dx.circulo(tq, 0.12, "IG-GAS")
-    perimetral = patio and blq.get("sistema") != "mamposteria"
+    if azotea_ext:
+        # bajada visible por la fachada oriente; los ramales de cada nivel salen de ella, no del tanque
+        tq = (blq["x"] + blq["w"] + ox + 0.5, tq[1])
+        dx.circulo(tq, 0.12, "IG-GAS")
+        dx.texto((tq[0] + 0.25, tq[1]), "BAJA GAS LP POR FACHADA", 0.14, "I-TEXTO")
     for c in coc:
         p = (c["x"] + ox + c["w"] * 0.7, c["y"] + oy + c["d"] * 0.7)
         if perimetral:
