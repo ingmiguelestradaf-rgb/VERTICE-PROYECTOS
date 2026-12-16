@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-16-edificio-art-deco",
+  "fecha": "2026-12-16",
+  "nombre": "Torre Marfil y Latón",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Art Déco",
+  "area": 5616.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-15-edificio-mediterranea",
   "fecha": "2026-12-15",
   "nombre": "Edificio de departamentos Mediterránea",
