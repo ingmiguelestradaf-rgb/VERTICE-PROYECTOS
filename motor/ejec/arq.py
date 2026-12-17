@@ -701,7 +701,7 @@ def fachada(dx, blq, lays, corr, r_est, lado, ox, oy, materiales):
         else:
             # cuatro aguas: faldones laterales en escorzo; dos aguas: hastiales verticales con su volado
             # (con k = 0 la vista lateral de un dos aguas parecía cuatro aguas)
-            k = min(L / 2, rr * 1.5) if cub.startswith("cuatro") else -al
+            k = min(blq["w"], blq["d"]) / 2 if cub.startswith("cuatro") else -al
             dx.polilinea([(ox - al, oy + ztop), (ox + k, oy + ztop + rr), (ox + L - k, oy + ztop + rr), (ox + L + al, oy + ztop)], F, True)
     z = 0.0
     for k, n in enumerate(niveles):
@@ -1024,7 +1024,7 @@ def corte(dx, blq, lays, r_est, eje, pos, ox, oy, titulo, corr=None):
                 zc = rr * (min(pos - blq["x"], blq["x"] + blq["w"] - pos) + al) / (blq["w"] / 2 + al)
             else:
                 zc = rr * (min(pos - blq["y"], blq["y"] + blq["d"] - pos) + al) / (blq["d"] / 2 + al)
-            k = min(L / 2, rr * 1.5) if tipo.startswith("cuatro") else -al
+            k = min(blq["w"], blq["d"]) / 2 if tipo.startswith("cuatro") else -al
             dx.polilinea([(ox - al, oy + z), (ox + k, oy + z + rr), (ox + L - k, oy + z + rr), (ox + L + al, oy + z)], C_)
             # en cuatro aguas el faldón cortado sólo existe entre las limatesas (antes salía por fuera de la cubierta)
             a_ = -al + (k + al) * zc / rr if tipo.startswith("cuatro") else -al

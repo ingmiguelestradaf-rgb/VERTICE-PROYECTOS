@@ -56,6 +56,16 @@ def cimentacion(dx, blq, est, ox, oy):
         dx.rect(x + ox - B / 2, y + oy - B / 2, B, B, "E-ZAPATAS")
     for x, y, b, h in est["columnas"]:
         dx.rect(x + ox - b / 2, y + oy - h / 2, b, h, "E-COLUMNAS")
+    P = blq.get("pilotis")
+    if P:
+        # columnas de la marquesina con zapata aislada, separada de la losa de cimentación del edificio (antes E-01 de
+        # edificios no las incluía aunque AP-02 y AP-03 las dibujan)
+        r_, yc = P["diam"] / 2, blq["y"] - P["fondo"] + P["diam"] / 2 + 0.05
+        for cx in P["cols"]:
+            dx.rect(cx - 0.4 + ox, yc - 0.4 + oy, 0.8, 0.8, "E-ZAPATAS")
+            dx.circulo((cx + ox, yc + oy), r_, "E-COLUMNAS")
+        dx.texto((blq["x"] + ox, yc - 0.8 + oy),
+                 f"ZA-P: ZAPATA AISLADA 80x80 CM BAJO COLUMNA Ø{P['diam'] * 100:.0f} CM DE MARQUESINA e = {P['losa'] * 100:.0f} CM", th * 0.8, "E-TEXTO")
     if est["zapatas"]:
         B = est["zapatas"][0][2]
         dx.texto((blq["x"] + ox, blq["y"] + oy - 3), f"Z-1: ZAPATA AISLADA {B:.2f} x {B:.2f} m", th, "E-TEXTO")

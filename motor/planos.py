@@ -273,7 +273,7 @@ def exteriores(dx, proy, ox=0.0, oy=0.0):
 
 def cuadro_areas(dx, x, y, filas, h):
     """Tabla de áreas dibujada con texto y líneas."""
-    ancho = h * 26
+    ancho = h * 29
     dx.texto((x, y + h * 0.6), "CUADRO DE ÁREAS", h * 1.1, "A-TEXTO")
     yy = y - h * 0.4
     for i, (a, b) in enumerate(filas):
@@ -425,8 +425,10 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
             elif frontal_gable:
                 dx.polilinea([(x0 - al, oy + ztop), (x0 + L / 2, oy + ztop + r), (x0 + L + al, oy + ztop)], "A-FACHADA", True)
             elif cub.startswith("cuatro"):
-                dx.polilinea([(x0 - al, oy + ztop), (x0 + min(L / 2, r * 1.5), oy + ztop + r),
-                              (x0 + L - min(L / 2, r * 1.5), oy + ztop + r), (x0 + L + al, oy + ztop)], "A-FACHADA", True)
+                # limatesas a 45° desde las esquinas, igual que render, Blender y A-04 (antes r x 1.5: cumbrera de 15 m en vez de 2 m)
+                k_ = min(blq["w"], blq["d"]) / 2
+                dx.polilinea([(x0 - al, oy + ztop), (x0 + k_, oy + ztop + r),
+                              (x0 + L - k_, oy + ztop + r), (x0 + L + al, oy + ztop)], "A-FACHADA", True)
             else:
                 # dos aguas visto desde el alero: faldón entre el alero (ztop) y la cumbrera horizontal (ztop + r),
                 # con los volados de los hastiales a ambos lados (antes se dibujaba como una sola agua)
@@ -459,6 +461,12 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
             PG = layout.pergola(blq)
             dx.rect(ox + PG["y0"], oy + z0 + PG["z"], PG["y1"] - PG["y0"], PG["viga"], "A-FACHADA")
             dx.rect(ox + PG["y_poste"], oy + z0, PG["poste"], PG["z"], "A-FACHADA")
+        if lado == "E" and "pilotis" in corr["rasgos"] and len(zs) > 1:
+            # marquesina y columnata vistas de canto en la lateral (como A-05; antes sólo aparecían en la sur y el corte)
+            P = layout.pilotis(blq, nivel_vanos[id(zs[0][2])])
+            zb1 = zs[1][0]
+            dx.rect(ox + blq["y"] - P["fondo"], oy + zb1 - P["losa"], P["fondo"], P["losa"], "A-FACHADA")
+            dx.rect(ox + blq["y"] - P["fondo"] + 0.05, oy + z0, P["diam"], zb1 - P["losa"] - z0, "A-FACHADA")
         if lado == "E" and "porche" in corr["rasgos"] and zs:
             # porche de la fachada principal visto de canto en la lateral (fondo 1.80 m, como render y A-05; antes
             # sólo aparecía en la fachada sur)
@@ -612,7 +620,7 @@ def corte(dx, proy, lays, corr, ox, oy):
             # cumbrera paralela al corte: faldón cortado a la altura que corresponde a xm y cumbrera vista detrás
             # (antes se dibujaba un hastial triangular que no coincidía con fachadas, azotea ni renders)
             zc = r * (min(xm - blq["x"], blq["x"] + blq["w"] - xm) + al) / (blq["w"] / 2 + al)
-            k = min(L / 2, r * 1.5) if cub.startswith("cuatro") else -al
+            k = min(blq["w"], blq["d"]) / 2 if cub.startswith("cuatro") else -al
             dx.polilinea([(ox + y0 - al, oy + ztop), (ox + y0 + k, oy + ztop + r), (ox + y0 + L - k, oy + ztop + r),
                           (ox + y0 + L + al, oy + ztop)], "A-CORTE")
             # faldón cortado: en cuatro aguas sólo existe entre las limatesas de los extremos (antes la losa cortada se

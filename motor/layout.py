@@ -463,6 +463,7 @@ def conectar(hojas, vanos, blq, piso_idx):
 
 # ------------------------------------------------------------------ rasgos de fachada con geometría compartida
 PILOTIS_FONDO = 1.20       # vuelo de la marquesina de concreto al frente (m)
+PILOTIS_FONDO_MARCOS = 1.50  # en edificios: deja 1.15 m libres entre columnas y fachada (con 1.20 m quedaban 0.85 m)
 PILOTIS_DIAM = 0.30        # columnas circulares de concreto aparente (m)
 PILOTIS_LOSA = 0.15        # peralte de la marquesina (m)
 
@@ -494,6 +495,16 @@ def pilotis(blq, vanos_pb, sep_max=4.0):
                 return a if c - a <= b - c else b
         return c
 
+    fondo = PILOTIS_FONDO_MARCOS if blq.get("sistema") == "marcos" else PILOTIS_FONDO
+    if blq.get("sistema") == "marcos" and huecos and all(
+            any(abs(a + b2 - x0 - x1) < 0.05 and abs(b + a2 - x0 - x1) < 0.05 for a2, b2 in huecos) for a, b in huecos):
+        # planta baja simétrica: columnata de claros iguales con el acceso al centro de un claro. Antes el reparto
+        # recorría sólo una columna para librar la puerta y la columnata quedaba asimétrica respecto al eje
+        n0 = max(1, math.ceil((x1 - x0 - 2 * r) / sep_max - 1e-9))
+        for n in (n0, n0 + 1):
+            cs = [x0 + r + (x1 - x0 - 2 * r) * k / n for k in range(n + 1)]
+            if not any(a < c < b for c in cs for a, b in prohib):
+                return dict(x0=x0, x1=x1, fondo=fondo, losa=PILOTIS_LOSA, diam=PILOTIS_DIAM, cols=[round(c, 3) for c in cs])
     cols = [x0 + r, x1 - r]
     for _ in range(40):
         cols.sort()
@@ -513,7 +524,7 @@ def pilotis(blq, vanos_pb, sep_max=4.0):
         if not (cols[i] + 0.8 < c < cols[i + 1] - 0.8):
             break
         cols.append(c)
-    return dict(x0=x0, x1=x1, fondo=PILOTIS_FONDO, losa=PILOTIS_LOSA, diam=PILOTIS_DIAM,
+    return dict(x0=x0, x1=x1, fondo=fondo, losa=PILOTIS_LOSA, diam=PILOTIS_DIAM,
                 cols=[round(c, 3) for c in sorted(cols)])
 
 
@@ -738,7 +749,7 @@ def alero(blq, defecto):
     sin él) que usan el ejecutivo, el presupuesto y la pluvial; `defecto` sólo para bloques sin cubierta ligera.
     Antes AP-03 (fachadas 0.60, corte 0.40), el render (0.40/0.90) y Blender (0.60) dibujaban vuelos distintos."""
     cl = blq.get("cubierta_ligera")
-    return cl["alero"] if cl and cl.get("alero") is not None else defecto
+    return cl["alero"] if cl and cl.get("alero") is not None else blq.get("alero_cub", defecto)
 
 
 # ---------------------------------------------------------------- cubierta inclinada irregular (deconstructivista)

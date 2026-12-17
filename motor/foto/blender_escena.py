@@ -305,7 +305,7 @@ for blq in E["bloques"]:
         X0, Y0, X1, Y1 = x0 - al, y0 - al, x0 + w + al, y0 + d + al
         span = min(w, d)
         pend = {"dos_aguas_pronunciada": 0.8, "dos_aguas_baja": 0.18, "cuatro_aguas_baja": 0.18, "curva": 0.2}.get(cub, 0.3)
-        r = min(3.2, pend * span / 2)
+        r = min(3.2 if blq["sistema"] == "mamposteria" else 8.0, pend * span / 2)   # mismo tope que planos.altura_cubierta
         if cub == "curva":
             # bóveda rebajada de cañón con la misma flecha y orientación que planos y render (arcos sobre el lado
             # corto); antes Blender la modelaba como cubierta a una agua

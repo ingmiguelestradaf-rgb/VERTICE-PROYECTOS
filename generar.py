@@ -68,6 +68,14 @@ class Hoja:
         self.ymax = max(self.ymax, alto)
 
 
+def y_titulos(proy):
+    """Con marquesina sobre pilotis la cota inferior de la planta baja; los títulos bajan lo mismo (antes se encimaban)."""
+    ps = [b["pilotis"]["fondo"] for b in proy["bloques"] if b.get("pilotis")]
+    if not ps:
+        return None
+    return -max(0.3, max(max(b["w"], b["d"]) for b in proy["bloques"]) / 45) * 6.5 - max(ps) - 0.6
+
+
 def niveles_unicos(blq):
     return [(k, n) for k, n in enumerate(blq["niveles"])]
 
@@ -112,6 +120,10 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
                                           cm=100 if teja else 30, alero=al,
                                           pend=round(planos.altura_cubierta(blq, corr) / span, 3),
                                           rasgos=[r_ for r_ in corr["rasgos"] if r_ in ("porche", "pergola")])
+        if blq["sistema"] == "marcos" and corr["cubierta"] not in ("plana", "plana_pretil") \
+                and planos.altura_cubierta(blq, corr) > 0:
+            # el alero también capta lluvia en edificios (antes sólo se sumaba en vivienda de mampostería)
+            blq["alero_cub"] = layout.vuelo_alero(corr["rasgos"])
         if corr["cubierta"] not in ("plana", "plana_pretil") and planos.altura_cubierta(blq, corr) > 0:
             # tanque de gas LP a nivel de patio posterior, junto a la colindancia oriente y a >= 3 m de la fachada.
             # También en edificios de marcos con cubierta inclinada o curva (antes sólo en vivienda de mampostería: IG-01
@@ -201,7 +213,7 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
     planos.cuadro_areas(h["dx"], t["frente"] + max(6.0, t["frente"] * 0.15), t["fondo"], filas, hc)
     J.cerrar(h)
     h = J.nueva("AP-02", "Plantas arquitectónicas", disciplina="Anteproyecto")
-    H = Fila(h["dx"], sep)
+    H = Fila(h["dx"], sep, y_titulos(proy))
     for i, blq in enumerate(proy["bloques"]):
         if blq["nombre"].startswith("Villa") and i > 1:
             continue
@@ -309,7 +321,7 @@ def ejecutivo_basico(carpeta, datos, proy, lays, ests, ins, sep):
     for clave_h, tit, d in (("IH-01", "Instalación hidráulica y contra incendio", "ih"), ("IS-01", "Instalación sanitaria y pluvial", "is"),
                             ("IE-01", "Instalación eléctrica", "ie"), ("IG-01", "Instalación de gas LP", "ig")):
         h = J.nueva(clave_h, tit, gris=True, disciplina="Instalaciones")
-        H = Fila(h["dx"], sep)
+        H = Fila(h["dx"], sep, y_titulos(proy))
         primero = True
         for i, blq in enumerate(proy["bloques"]):
             if blq["nombre"].startswith("Villa") and i > 1:

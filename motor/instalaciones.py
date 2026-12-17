@@ -89,13 +89,14 @@ def calcular(proy, plan, lays, area_total):
     Qi = _hunter(um)
     ci = 0 if tip == "casa" else max(20.0, round(area_total * 5 / 1000, 1))
     cist = math.ceil(D * 2 / 1000 + ci)
+    proy["_cisterna_m3"] = cist
     col = 100 if ud <= 180 else 150 if ud <= 700 else 200 if ud <= 1600 else 250
     # pluvial
     # área de captación en proyección horizontal: con cubierta inclinada incluye el alero (el canalón perimetral va en
     # su borde) y suma la marquesina sobre pilotis y la losa en volado; antes sólo contaba el desplante y subestimaba el gasto pluvial
     techo = 0.0
     for b in proy["bloques"]:
-        al = (b.get("cubierta_ligera") or {}).get("alero", 0.0)
+        al = (b.get("cubierta_ligera") or {}).get("alero", b.get("alero_cub", 0.0))
         techo += (b["w"] + 2 * al) * (b["d"] + 2 * al)
         if b.get("pilotis"):
             techo += (b["pilotis"]["x1"] - b["pilotis"]["x0"]) * b["pilotis"]["fondo"]
@@ -235,14 +236,26 @@ def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
                 # Edificios: cisterna enterrada fuera del desplante (bajo el patio de acceso / estacionamiento, frente
                 # al cuarto de máquinas) y equipo hidroneumático dentro del cuarto de máquinas. Antes ambos se dibujaban
                 # en la esquina del bloque, que en edificios cae dentro del local comercial 1.
-                cis = (blq["x"] + ox + 1.6, blq["y"] + oy - 1.4)
-                dx.rect(cis[0] - 1.0, cis[1] - 0.8, 2.0, 1.6, "IH-EQUIPOS")
-                dx.texto((cis[0] - 0.9, cis[1] - 0.2), "CISTERNA ENT.", 0.18, "I-TEXTO")
-                dx.polilinea([toma, (toma[0], cis[1] - 0.8)], "IH-AGUA-FRIA")
+                # A escala de su volumen (tirante útil 2.50 m) y fuera de la losa de cimentación y de las zapatas de la
+                # marquesina: antes era un símbolo de 2.0 x 1.6 m que con pilotis quedaba bajo las columnas. La succión
+                # rodea por el poniente; antes cruzaba el local comercial 1 hasta el cuarto de máquinas.
+                sep_ = (blq["pilotis"]["fondo"] + 0.6) if blq.get("pilotis") else 0.8
+                vol = proy.get("_cisterna_m3", 10)
+                fo = max(1.6, min(4.0, blq["y"] - sep_ - 1.5))
+                an = max(2.0, math.ceil(vol / 2.5 / fo * 10) / 10)
+                cx0, cy0 = blq["x"] + ox + 0.2, blq["y"] + oy - sep_ - fo
+                dx.rect(cx0, cy0, an, fo, "IH-EQUIPOS")
+                dx.texto((cx0 + 0.2, cy0 + fo / 2), f"CISTERNA ENT. {vol} m3", 0.22, "I-TEXTO")
+                dx.texto((cx0 + 0.2, cy0 + fo / 2 - 0.4), f"{an:.2f} x {fo:.2f} x 2.50 m útil", 0.18, "I-TEXTO")
+                dx.polilinea([toma, (toma[0], cy0)], "IH-AGUA-FRIA")
                 hn = (maq["x"] + ox + maq["w"] - 0.5, maq["y"] + oy + maq["d"] / 2)
                 dx.circulo(hn, 0.3, "IH-EQUIPOS")
                 dx.texto((hn[0] - 0.2, hn[1] + 0.45), "HN", 0.18, "I-TEXTO")
-                _L(dx, (cis[0] + 1.0, cis[1]), hn, "IH-AGUA-FRIA")
+                if abs(maq["x"] - blq["x"]) < 0.1:
+                    xs_ = blq["x"] + ox - 0.8
+                    dx.polilinea([(cx0, cy0 + fo - 0.5), (xs_, cy0 + fo - 0.5), (xs_, hn[1]), hn], "IH-AGUA-FRIA")
+                else:
+                    _L(dx, (cx0 + an, cy0 + fo / 2), hn, "IH-AGUA-FRIA")
                 _L(dx, hn, t, "IH-AGUA-FRIA")
             else:
                 cis = (blq["x"] + ox + 1.6, blq["y"] + oy + 1.4)
@@ -254,15 +267,56 @@ def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
                 _L(dx, (cis[0] + 1.1, cis[1]), t, "IH-AGUA-FRIA")
         else:
             dx.linea((t[0], blq["y"] + oy - 2.0), t, "IH-AGUA-FRIA")
+    # vivienda plurifamiliar: la alimentación corre por el plafón del pasillo, entra a cada departamento por su vestíbulo
+    # con medidor propio y el agua caliente sale del calentador de paso de su lavandería. Antes SAF cruzaba los
+    # departamentos vecinos y SAC bajaba de un montante central cruzando la escalera y el cubo de elevadores, aunque
+    # la tabla y IG-01 piden un calentador por departamento.
+    deptos = {}
+    if nivel_idx and blq.get("uso") == "habitacional":
+        for c in cuartos:
+            if not c["contenedor"] and c.get("unidad") is not None:
+                deptos.setdefault(c["unidad"], []).append(c)
+    pasillos = [c for c in cuartos if not c["contenedor"] and c.get("unidad") is None and "pasillo" in c["n"].lower()]
+    if not (duct and pasillos and len(deptos) > 1 and all(
+            any("Lavander" in c["n"] for c in rs) and any(c["t"] == "circ" for c in rs) for rs in deptos.values())):
+        deptos = {}
     dx.circulo(t, 0.15, "IH-EQUIPOS")
-    dx.texto((t[0] + 0.25, t[1] - 0.35), "SAF / SAC" if nivel_idx else "SAF", 0.18, "I-TEXTO")
+    dx.texto((t[0] + 0.25, t[1] - 0.35), "SAF" if nivel_idx == 0 or deptos else "SAF / SAC", 0.18, "I-TEXTO")
     cal = next((c for c in cuartos if "Lavander" in c["n"] or "máquinas" in c["n"] or "Cocina" in c["n"]), None)
     calp = (cal["x"] + ox + 0.5, cal["y"] + oy + 0.5) if cal else None
     if calp and nivel_idx == 0:
         dx.circulo(calp, 0.25, "IH-EQUIPOS")
         dx.texto((calp[0] + 0.3, calp[1]), "CALENTADOR", 0.16, "I-TEXTO")
         _L(dx, t, calp, "IH-AGUA-FRIA")
+    for rs in deptos.values():
+        v = next(c for c in rs if c["t"] == "circ")
+        lav = next(c for c in rs if "Lavander" in c["n"])
+        pas = min(pasillos, key=lambda c: abs(c["y"] + c["d"] / 2 - v["y"] - v["d"] / 2))
+        yp = pas["y"] + oy + pas["d"] / 2
+        e = (v["x"] + ox + v["w"] / 2, v["y"] + oy + v["d"] / 2)
+        norte = v["y"] > pas["y"]
+        dx.polilinea([t, (t[0], yp), (e[0], yp), e], "IH-AGUA-FRIA")
+        ym = (v["y"] + 0.45 if norte else v["y"] + v["d"] - 0.45) + oy
+        dx.rect(e[0] - 0.15, ym - 0.12, 0.3, 0.24, "IH-EQUIPOS")
+        dx.texto((e[0] + 0.22, ym - 0.07), "MED.", 0.15, "I-TEXTO")
+        # calentador junto al muro del pasillo, del lado opuesto a la puerta de la lavandería
+        al_este = lav["x"] > v["x"]
+        cal_u = (lav["x"] + ox + (lav["w"] - 0.9 if al_este else 0.5), lav["y"] + oy + (0.45 if norte else lav["d"] - 0.45))
+        dx.circulo(cal_u, 0.22, "IH-EQUIPOS")
+        dx.texto((cal_u[0] - 1.0 if al_este else cal_u[0] + 0.3, cal_u[1] - 0.07), "CAL.", 0.16, "I-TEXTO")
+        _L(dx, e, cal_u, "IH-AGUA-FRIA", "x")
+        for c in rs:
+            if not es_humedo(c):
+                continue
+            p = punto_humedo(c, ox, oy)
+            _L(dx, e, p, "IH-AGUA-FRIA", "x")
+            dx.circulo(p, 0.08, "IH-AGUA-FRIA")
+            q = (p[0] + 0.15, p[1] + 0.25)
+            ys_ = e[1] + 0.25
+            dx.polilinea([cal_u, (cal_u[0] + 0.15, cal_u[1]), (cal_u[0] + 0.15, ys_), (q[0], ys_), q], "IH-AGUA-CALIENTE")
     for c in hum:
+        if c.get("unidad") in deptos:
+            continue
         p = punto_humedo(c, ox, oy)
         _L(dx, t, p, "IH-AGUA-FRIA", "y")
         dx.circulo(p, 0.08, "IH-AGUA-FRIA")
