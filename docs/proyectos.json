@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-17-edificio-neoclasica",
+  "fecha": "2026-12-17",
+  "nombre": "Pórtico de Cantera",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Neoclásica",
+  "area": 4368.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-16-edificio-art-deco",
   "fecha": "2026-12-16",
   "nombre": "Torre Marfil y Latón",
