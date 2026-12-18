@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-18-edificio-brutalista",
+  "fecha": "2026-12-18",
+  "nombre": "Torre Cimbra Viva",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Brutalista",
+  "area": 6240.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-17-edificio-neoclasica",
   "fecha": "2026-12-17",
   "nombre": "Pórtico de Cantera",
