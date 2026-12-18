@@ -163,6 +163,10 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
     t = proy["terreno"]
     a_terreno = t["frente"] * t["fondo"]
     ests = [estructura.predimensionar(b, lays[i], proy["bloques"]) for i, b in enumerate(proy["bloques"])]
+    for blq, est in zip(proy["bloques"], ests):
+        if blq["sistema"] == "marcos":
+            blq["columnas"] = est["columnas"]                       # para AP-02 e instalaciones
+            blq["columna_b"] = est["calc"]["columna_cm"] / 100      # para la estructura aparente
     rev = revision.revisar(proy, lays)
     # rasgos pedidos en el spec que la fachada no admite: antes se omitían en silencio (p. ej. jardinera en un frente
     # ocupado por cochera doble, acceso y ventana) y el concepto o el dictamen podían describir algo que no se dibuja

@@ -48,6 +48,8 @@ def exportar(ruta, proy, lays, corr, plan, nombre, r_est=None, spec=None):
                             parteluces=layout.parteluces(blq, "celosia" in corr.get("rasgos", []),
                                                          lays[bi][1][1] if len(lays[bi]) > 1 else None),
                             volado=layout.volado(blq, corr.get("rasgos", []), lays[bi][1][1] if len(lays[bi]) > 1 else None),
+                            columnas_aparentes=layout.columnas_aparentes(blq)
+                            if "estructura_aparente" in corr.get("rasgos", []) and blq["sistema"] != "mamposteria" else None,
                             marco_x0=round(blq["x"] + layout.inicio_marco(lays[bi][1][1], blq["x"], blq["w"]), 3)
                             if len(blq["niveles"]) > 1 else None))
     escena = dict(nombre=nombre, clave=plan.get("fecha"), tipologia=plan["tipologia"],

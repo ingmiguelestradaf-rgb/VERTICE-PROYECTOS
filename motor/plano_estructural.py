@@ -105,6 +105,15 @@ def planta_est(dx, blq, est, cuartos, ox, oy):
         return
     for a, b in est["trabes"]:
         dx.linea((a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), "E-TRABES")
+    VO = blq.get("volado")
+    if VO:
+        # losa en volado de azotea con ménsulas en los ejes de columnas (antes E-02 de edificios no la mostraba)
+        dx.rect(VO["x0"] + ox, blq["y"] - VO["fondo"] + oy, VO["x1"] - VO["x0"], VO["fondo"], "E-LOSA")
+        for e in est["ejes_x"]:
+            if blq["x"] + e < VO["x1"]:
+                dx.linea((blq["x"] + e + ox, blq["y"] + oy), (blq["x"] + e + ox, blq["y"] - VO["fondo"] + oy), "E-TRABES")
+        dx.texto((blq["x"] + ox + 0.4, blq["y"] - VO["fondo"] / 2 + oy),
+                 f"LV-1 (SÓLO AZOTEA): VOLADO {VO['fondo']:.2f} m", th * 0.7, "E-TEXTO")
     c = est["calc"]
     ex, ey = est["ejes_x"], est["ejes_y"]
     for i in range(len(ex) - 1):

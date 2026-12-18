@@ -180,6 +180,17 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
             m = (i0 + f0) / 2
             vanos.append(dict(tipo="vano", eje=eje, c=round(c, 3), a=round(m - ancho / 2, 3), b=round(m + ancho / 2, 3),
                               cuarto=r["n"]))
+        elif "Elevador" in r["n"] and blq.get("sistema") == "marcos" and (mejor[0] == "h") == (r["w"] >= r["d"]) \
+                and mejor[3] - mejor[2] >= 2.2:
+            # una puerta corrediza de 1.00 m al centro de cada cabina (mismo reparto que planos._escalera). Antes el cubo
+            # tenía una sola puerta abatible en la primera cabina y la segunda quedaba sin acceso
+            eje, c, i0, f0 = mejor
+            L_ = r["w"] if eje == "h" else r["d"]
+            o_, n_ = (r["x"] if eje == "h" else r["y"]), max(1, int(L_ // 2.2))
+            for k_ in range(n_):
+                m = o_ + L_ * (k_ + 0.5) / n_
+                vanos.append(dict(tipo="puerta", elevador=True, eje=eje, c=round(c, 3), a=round(m - 0.5, 3), b=round(m + 0.5, 3),
+                                  cuarto=r["n"], cx=r["x"] + r["w"] / 2, cy=r["y"] + r["d"] / 2))
         else:
             vanos.append(_puerta(mejor, ANCHO_PUERTA.get(r["t"], 0.9) * (2 if big and r["t"] == "humedo" else 1), r))
     # circulaciones contiguas se comunican (vestíbulo-pasillo, acceso-vestíbulo)
@@ -355,6 +366,7 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
                                                and v["a"] < cx + 1 and v["b"] > cx - 1)]
             vanos.append(dict(tipo="puerta_ext", eje="h", c=blq["y"], a=round(cx - 1.0, 3), b=round(cx + 1.0, 3),
                               lado="S", cuarto=r["n"], cx=cx, cy=r["y"] + r["d"] / 2))
+    vanos = librar_columnas(blq, hojas, vanos)
     vanos += conectar(hojas, vanos, blq, piso_idx)
     for c in cuartos:
         c["area"] = round(c["w"] * c["d"], 2)
@@ -391,6 +403,92 @@ def _sin_columna(blq, eje, a, b, i, f):
     falta = mitad - (der[1] - der[0])
     izq = (max(lo, izq[0] - max(0.0, falta)), izq[1])
     return [t for t in (izq, der) if t[1] - t[0] >= 0.6]
+
+
+def ejes_columnas(blq):
+    """Ejes (X, Y) absolutos de las columnas de un bloque de marcos, los mismos que estructura.predimensionar; None si no
+    hay marcos con ejes fijados por el programa."""
+    if blq.get("sistema") != "marcos" or not blq.get("ejes_x") or not blq.get("ejes_y"):
+        return None
+    return [blq["x"] + e for e in blq["ejes_x"]], [blq["y"] + e for e in blq["ejes_y"]]
+
+
+def columnas_en_vano(blq, v, medio=0.30):
+    """Coordenadas (a lo largo del muro) de las columnas que caen dentro del vano v, con `medio` de holgura por lado."""
+    ejes_ = ejes_columnas(blq)
+    if not ejes_:
+        return []
+    largo, filas = ejes_ if v["eje"] == "h" else ejes_[::-1]
+    if not any(abs(v["c"] - f) < COLUMNA_LIBRE for f in filas):
+        return []
+    return [k for k in largo if v["a"] - medio + 1e-6 < k < v["b"] + medio - 1e-6]
+
+
+def librar_columnas(blq, hojas, vanos):
+    """Saca de los vanos las columnas de la retícula estructural. Con 4 o 6 crujías el eje central coincide con el
+    centro del lobby: antes la puerta principal y el paso lobby-pasillo quedaban con una columna de 55 cm en medio, y los
+    aparadores y canceles de planta baja cruzaban columnas. Vidrio: se parte a los lados de la columna. Puertas y pasos:
+    se recorren al entre-eje libre más cercano (accesos y pasos entre circulaciones, centrados en él)."""
+    if not ejes_columnas(blq):
+        return vanos
+    out = []
+    for n_, v in enumerate(vanos):
+        vidrio = v["tipo"] == "ventana" or v.get("corrediza") or (v["tipo"] == "porton" and v.get("vidrio"))
+        cols = columnas_en_vano(blq, v, COLUMNA_LIBRE if vidrio else 0.30)
+        if not cols:
+            out.append(v)
+            continue
+        if vidrio:
+            tramos, cur = [], v["a"]
+            for k in cols:
+                tramos.append((cur, k - COLUMNA_LIBRE)); cur = k + COLUMNA_LIBRE
+            tramos = [t for t in tramos + [(cur, v["b"])] if t[1] - t[0] >= 0.6]
+            mayor = max(tramos, key=lambda t: t[1] - t[0], default=None)
+            for t in tramos:
+                q = dict(v, a=round(t[0], 3), b=round(t[1], 3))
+                if v.get("corrediza") and t != mayor:
+                    q["tipo"] = "ventana"; q.pop("corrediza")      # sólo el tramo mayor es cancel corredizo
+                out.append(q)
+            continue
+        # tramo de muro compartido por los locales que comunica el vano
+        lim = [(r["x"], r["x"] + r["w"]) if v["eje"] == "h" else (r["y"], r["y"] + r["d"]) for r in hojas if _lados(r, v)]
+        lo, hi = max(q[0] for q in lim) + 0.15, min(q[1] for q in lim) - 0.15
+        ks = ejes_columnas(blq)[0 if v["eje"] == "h" else 1]
+        centrar = v["tipo"] == "puerta_ext" or any(r["t"] == "circ" and r["n"] == v["cuarto"] and r["unidad"] is None for r in hojas)
+        ancho, cen = v["b"] - v["a"], (v["a"] + v["b"]) / 2
+        otros = [q for m_, q in enumerate(vanos) if m_ != n_ and q["eje"] == v["eje"] and abs(q["c"] - v["c"]) < EPS]
+        ops = []
+        for k0, k1 in zip(ks, ks[1:]):
+            a_, b_ = max(lo, k0 + COLUMNA_LIBRE), min(hi, k1 - COLUMNA_LIBRE)
+            an = min(ancho, b_ - a_)
+            if an < min(ancho, 0.9):
+                continue
+            m = min(max((k0 + k1) / 2 if centrar else cen, a_ + an / 2), b_ - an / 2)
+            choca = any(q["a"] < m + an / 2 + 0.05 and q["b"] > m - an / 2 - 0.05 for q in otros)
+            ops.append((choca, round(ancho - an, 3), round(abs(m - cen), 3), -m, m, an))
+        if not ops:
+            out.append(v)            # sin lugar: lo reporta revision.revisar como error
+            continue
+        *_, m, an = min(ops)
+        out.append(dict(v, a=round(m - an / 2, 3), b=round(m + an / 2, 3)))
+    return out
+
+
+def columnas_aparentes(blq):
+    """Columnas de fachada del rasgo `estructura_aparente`, por lado: {"S": [centros], "N", "E", "O"} y sección `b`.
+    En marcos son las columnas reales de la retícula (C-1), que sobresalen del paño; antes el render dibujaba postes de
+    30 cm a cada w/8 que no coincidían con E-02, y AP-03 y Blender no los dibujaban."""
+    from .estructura import ejes
+    if blq["sistema"] == "marcos":
+        ex = blq.get("ejes_x") or ejes(blq["w"], blq["claro_max"])
+        ey = blq.get("ejes_y") or ejes(blq["d"], blq["claro_max"])
+        b = blq.get("columna_b", 0.5)
+    else:
+        n = max(1, round(blq["w"] / 8))
+        ex = [blq["w"] * k / n for k in range(n + 1)]
+        ey, b = ejes(blq["d"], blq["claro_max"]), 0.40
+    xs, ys = [round(blq["x"] + e, 3) for e in ex], [round(blq["y"] + e, 3) for e in ey]
+    return dict(b=b, S=xs, N=xs, E=ys, O=ys)
 
 
 def _lados(r, v):
@@ -641,6 +739,9 @@ def volado(blq, rasgos=(), vanos=None):
     antes salía siempre 0.30 m del paño y en esos lotes invadía 0.175 m el predio vecino."""
     x0, w = blq["x"], blq["w"]
     x1 = x0 + 0.65 * w
+    if ejes_columnas(blq):
+        # en marcos la losa remata en un eje de columnas (antes terminaba a medio claro, sin trabe donde anclarse)
+        x1 = min(ejes_columnas(blq)[0][1:], key=lambda k: abs(k - x1)) + 0.30
     if "parteluces" in rasgos or "celosia" in rasgos:
         x1 = min(x1, parteluces(blq, "celosia" in rasgos, vanos)["xs"][0] - 0.20)
     xa = x0 - 0.30

@@ -371,6 +371,18 @@ for blq in E["bloques"]:
     if "volado" in ras:
         VO = blq.get("volado") or dict(x0=x0 - 0.3, x1=x0 + w * 0.65, fondo=1.6, peralte=0.35)
         G.caja("acento", VO["x0"], y0 - VO["fondo"], top - VO["peralte"], VO["x1"], y0 - 0.1, top)
+    CA = blq.get("columnas_aparentes")
+    if CA:
+        # columnas reales de la retícula que sobresalen del paño (misma geometría que render.py y AP-03)
+        m_ = CA["b"] / 2
+        for cx, cy in sorted({(q, yy) for q in CA["S"] for yy in (y0, y0 + d)} | {(xx, q) for q in CA["E"] for xx in (x0, x0 + w)}):
+            # sólo la parte que sobresale del muro: por dentro no tapa el interior
+            if cy == y0 or cy == y0 + d:
+                s_ = -1 if cy == y0 else 1
+                G.caja("acento", cx - m_, min(cy, cy + s_ * m_), 0.0, cx + m_, max(cy, cy + s_ * m_), top)
+            if cx == x0 or cx == x0 + w:
+                s_ = -1 if cx == x0 else 1
+                G.caja("acento", min(cx, cx + s_ * m_), cy - m_, 0.0, max(cx, cx + s_ * m_), cy + m_, top)
     if "muro_acento" in ras and lb - la > 0.9:
         G.caja("piedra", la, y0 - 0.16, 0.0, lb, y0 - 0.1, top)
     if "jardinera" in ras:

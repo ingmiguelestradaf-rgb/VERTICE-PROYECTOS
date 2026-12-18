@@ -57,8 +57,14 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
             # el nombre no rebasa el ancho del local (en deptos de 3.6 m "RECÁMARA PRINCIPAL" se encimaba con el
             # nombre del local vecino); ancho medido en lámina ≈ 0.95·h por carácter en mayúsculas
             h = max(0.08, min(h, 0.92 * w / (0.95 * max(1, len(c["n"])))))
-            dx.texto((x + w / 2, y + d / 2 + h * 0.3), c["n"].upper(), h, "A-TEXTO", centrado=True)
-            dx.texto((x + w / 2, y + d / 2 - h * 1.0), f"{w * d:.1f} m2", h * 0.75, "A-AREA", centrado=True)
+            yt = y + d / 2
+            for cx, cy, b_, h_ in blq.get("columnas", ()):
+                # el rótulo baja si una columna exenta le cae encima
+                if abs(cx + ox - x - w / 2) < 0.48 * h * len(c["n"]) + b_ / 2 and abs(cy + oy - yt) < h * 1.6 + h_ / 2 \
+                        and x + 0.5 < cx + ox < x + w - 0.5 and y + 0.5 < cy + oy < y + d - 0.5:
+                    yt = cy + oy - h_ / 2 - h * 1.4
+            dx.texto((x + w / 2, yt + h * 0.3), c["n"].upper(), h, "A-TEXTO", centrado=True)
+            dx.texto((x + w / 2, yt - h * 1.0), f"{w * d:.1f} m2", h * 0.75, "A-AREA", centrado=True)
         if c["t"] == "escalera":
             _escalera(dx, c, ox, oy)
     # perímetro exterior
@@ -69,6 +75,10 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
     _linea_huecos(dx, "v", bx + bw + TE, by - TE, by + bd + TE, _huecos(vv, "v", bx + bw, by, by + bd), "A-MUROS")
     for v in vv:
         _vano(dx, v)
+    # columnas de marcos (mismas que E-01 y E-02): antes las plantas de edificios no las mostraban y no se veía si una
+    # columna caía en una puerta
+    for cx, cy, b_, h_ in blq.get("columnas", ()):
+        dx.rect(cx + ox - b_ / 2, cy + oy - h_ / 2, b_, h_, "A-MUROS")
     P = blq.get("pilotis")
     extra_cota = 0.0
     if P and cuartos and cuartos[0].get("piso", 0) == 0:
@@ -128,6 +138,13 @@ def _vano(dx, v):
                 dx.linea((p0, c + off), (p1, c + off), "A-VANOS")
             else:
                 dx.linea((c + off, p0), (c + off, p1), "A-VANOS")
+    elif v.get("elevador"):
+        # puerta corrediza de elevador: dos hojas sobre el paño
+        for off in (-0.04, 0.04):
+            if v["eje"] == "h":
+                dx.linea((a, c + off), (b, c + off), "A-PUERTAS")
+            else:
+                dx.linea((c + off, a), (c + off, b), "A-PUERTAS")
     elif v["tipo"] in ("puerta", "puerta_ext"):
         hojas = [(a, b)] if v["tipo"] == "puerta" else [(a, (a + b) / 2), (b, (a + b) / 2)]
         for h, e in hojas:
@@ -483,6 +500,11 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
                 dx.rect(ox + VO["x0"], oy + ztop - VO["peralte"], VO["x1"] - VO["x0"], VO["peralte"], "A-FACHADA")
             else:
                 dx.rect(ox + blq["y"] - VO["fondo"], oy + ztop - VO["peralte"], VO["fondo"], VO["peralte"], "A-FACHADA")
+        if "estructura_aparente" in corr["rasgos"] and blq["sistema"] != "mamposteria":
+            # columnas aparentes de la retícula, de piso a azotea (antes AP-03 no las dibujaba)
+            CA = layout.columnas_aparentes(blq)
+            for q in CA[lado]:
+                dx.rect(ox + q - CA["b"] / 2, oy + z0, CA["b"], ztop - z0, "A-FACHADA")
         if lado == "S" and "muro_acento" in corr["rasgos"]:
             # muro de acento en el paño ciego más ancho de la fachada principal, en toda la altura: mismo paño que el
             # render (hueco_mayor) y A-05; antes AP-03 no lo dibujaba

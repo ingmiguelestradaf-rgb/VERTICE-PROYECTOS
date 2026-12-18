@@ -284,8 +284,11 @@ def _bloque(E, blq, lay, corr, rnd):
         for xx in PG["postes"]:
             E.caja(xx, PG["y_poste"], z0, PG["poste"], PG["poste"], zp - PG["madrina"] - z0, "#6B4B32")
     if "estructura_aparente" in corr["rasgos"] and blq["sistema"] != "mamposteria":
-        for xx in np.linspace(x, x + w, max(2, int(w / 8)) + 1):
-            E.caja(xx - 0.15, y - 0.35, z0, 0.3, 0.3, ztop - z0 + 0.3, ac)
+        # columnas reales de la retícula, que sobresalen del paño en las cuatro fachadas (layout.columnas_aparentes)
+        CA = layout.columnas_aparentes(blq)
+        m_ = CA["b"] / 2
+        for cx, cy in {(q, yy) for q in CA["S"] for yy in (y, y + d)} | {(xx, q) for q in CA["E"] for xx in (x, x + w)}:
+            E.caja(cx - m_, cy - m_, z0, CA["b"], CA["b"], ztop - z0 - 0.03, ac)
     if "pilotis" in corr["rasgos"] and len(zs) > 1:
         # marquesina de concreto a nivel de entrepiso sobre pilotis (misma geometría que AP-03, A-05 y Blender;
         # antes eran postes sueltos frente a la fachada que no cargaban nada)

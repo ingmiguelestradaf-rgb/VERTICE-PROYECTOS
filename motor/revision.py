@@ -65,6 +65,12 @@ def revisar(proy, lays):
                     add(etq, "aviso", f"{c['n']}: sin ventana al exterior; requiere iluminación cenital o patio de luz.")
                 if c["t"] == "humedo" and c["n"] not in con_ventana:
                     add(etq, "aviso", f"{c['n']}: ventilación mecánica (extractor) obligatoria.")
+            # columnas de la retícula dentro de una puerta o paso (AP-02 vs E-02)
+            for v in va:
+                ks = layout.columnas_en_vano(blq, v, 0.25)
+                if ks:
+                    add(etq, "aviso" if v["tipo"] == "ventana" else "error",
+                        f"{v['cuarto']}: columna estructural dentro del vano ({v['tipo']} en {v['a']:.2f}-{v['b']:.2f} m).")
             # vanos encimados sobre el mismo muro
             for a in range(len(va)):
                 for b in range(a + 1, len(va)):

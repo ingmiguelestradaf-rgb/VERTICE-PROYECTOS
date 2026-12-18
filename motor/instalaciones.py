@@ -6,6 +6,7 @@ Supuestos de diseño documentados en cada tabla; verificar con CESPT, CFE, NOM-0
 NOM-004-SEDG-2004 y Reglamento de Edificaciones del Municipio de Tijuana.
 """
 import math
+from . import layout
 from .dxf import ROJO, AMARILLO, VERDE, CIAN, AZUL, MAGENTA, NARANJA
 
 DOTACION = dict(casa=("L/hab/día", 150), edificio=("L/hab/día", 150), nave=("L/trabajador/día", 100),
@@ -413,6 +414,9 @@ def puntos_bap_fachada(blq, vanos_niveles, n, e=0.12):
     for l_, m in reparto.items():
         ini, L = (x, w) if l_ == "N" else (y, d)
         ocup = [(v["a"] - 0.3, v["b"] + 0.3) for vs in vanos_niveles for v in vs if v.get("lado") == l_]
+        # tampoco sobre las columnas, que sobresalen del paño (antes una BAP podía caer en el eje de una columna)
+        ks = layout.ejes_columnas(blq)
+        ocup += [(k - 0.45, k + 0.45) for k in (ks[0 if l_ == "N" else 1] if ks else ())]
         cand = [ini + 0.35 + 0.05 * i for i in range(int((L - 0.7) / 0.05) + 1)]
         libres = [c for c in cand if not any(a < c < b for a, b in ocup)] or cand
         for j in range(m):
