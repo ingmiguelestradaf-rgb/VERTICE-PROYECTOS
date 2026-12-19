@@ -408,7 +408,7 @@ for blq in E["bloques"]:
         if pe is not None:
             px0 = max(x0, pe["a"] - 0.6)
             px1 = x0 + w if (x0 + w) - pe["b"] < w / 2 else min(x0 + w, pe["b"] + 3.0)
-            pz, pdp = 2.55, 1.8
+            pz, pdp = ((blq.get("porche") or {}).get(q_, v_) for q_, v_ in (("z", 2.55), ("fondo", 1.8)))      # geometría de motor/layout.porche
             G.caja("techo", px0, y0 - pdp, pz, px1, y0, pz + 0.14)
             for i in range(int((px1 - px0) / 0.6) + 1):
                 xx = min(px0 + i * 0.6, px1 - 0.1)

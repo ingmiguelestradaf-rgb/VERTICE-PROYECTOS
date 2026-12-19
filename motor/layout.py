@@ -672,6 +672,49 @@ def postes_porche(px0, px1, vanos=(), poste=PERGOLA_POSTE, claro_max=PERGOLA_CLA
     return sorted({round(x, 3) for x in xs})
 
 
+def porche(blq, vanos):
+    """Porche de la fachada principal en coordenadas absolutas (del acceso al extremo libre); None si no hay acceso al sur.
+    `z` es el lecho bajo de la cubierta (las vigas miden 0.18 m). En casas es 2.55 m; en plantas bajas altas pasa por
+    encima de la puerta y los aparadores: antes quedaba también a 2.55 m y en edificios (planta baja de 4.50 m, vanos de
+    3.60 m) la cubierta cruzaba el vidrio de los locales y la hoja de la puerta principal."""
+    pe = next((v for v in vanos if v["tipo"] == "puerta_ext" and v.get("lado") == "S"), None)
+    if pe is None:
+        return None
+    x, w, h = blq["x"], blq["w"], blq["niveles"][0]["h"]
+    px0 = max(x, pe["a"] - 0.6)
+    px1 = x + w if (x + w) - pe["b"] < w / 2 else min(x + w, pe["b"] + 3.0)
+    z, fondo = 2.55, 1.8
+    if blq.get("sistema") == "marcos":
+        fondo = 1.5                # con 1.80 m los postes de edificios invadían 0.30 m el pasillo de autos de AP-01
+    if blq.get("sistema") == "marcos" and h >= 4.0:
+        z = max(z, round(min(h - 0.9 + 0.10 + 0.18, h - 0.30), 2))
+    return dict(x0=round(px0, 3), x1=round(px1, 3), fondo=fondo, z=z, postes=postes_porche(px0, px1, vanos))
+
+
+def huecos_losa(cuartos):
+    """Cubos de escalera y de elevadores: huecos en la losa de los edificios de marcos."""
+    return [c for c in cuartos if not c["contenedor"] and c["t"] == "escalera"]
+
+
+def muros_cortante(lays, e=0.25, minimo=1.20):
+    """Muros de concreto del núcleo: lados de los cubos de escalera y elevadores que quedan libres de puertas y pasos en
+    TODOS los niveles (muro continuo desde la cimentación), en tramos >= `minimo`. Devuelve [(eje, c, a, b, e)]."""
+    segs = []
+    for c in huecos_losa(lays[-1][0]):
+        for eje, cc, a, b in (("h", c["y"], c["x"], c["x"] + c["w"]), ("h", c["y"] + c["d"], c["x"], c["x"] + c["w"]),
+                              ("v", c["x"], c["y"], c["y"] + c["d"]), ("v", c["x"] + c["w"], c["y"], c["y"] + c["d"])):
+            ocup = sorted((v["a"], v["b"]) for _, va in lays for v in va
+                          if v["eje"] == eje and abs(v["c"] - cc) < 0.05 and v["b"] > a and v["a"] < b)
+            cur = a
+            for va_, vb_ in ocup + [(b, b)]:
+                if va_ - cur >= minimo:
+                    s = (eje, round(cc, 3), round(cur, 3), round(va_, 3), e)
+                    if s not in segs:
+                        segs.append(s)
+                cur = max(cur, vb_)
+    return segs
+
+
 def pergola(blq):
     """Geometría de la pérgola posterior en coordenadas absolutas (x a lo ancho, y hacia el fondo)."""
     x0, w, y1 = blq["x"], blq["w"], blq["y"] + blq["d"]

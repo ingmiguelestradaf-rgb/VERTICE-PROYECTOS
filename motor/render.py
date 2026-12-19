@@ -264,15 +264,13 @@ def _bloque(E, blq, lay, corr, rnd):
                 E.caja(px - 0.18, y - 0.63, z0 + 0.5, 0.36, 0.36, 0.35 + 0.12 * (k % 3), "#5E8C4A")
     if "porche" in corr["rasgos"] and zs:
         # porche cubierto en la fachada principal: del acceso al extremo libre, postes y vigas de madera
-        pe = next((v for v in nivel_vanos[id(zs[0][2])] if v["tipo"] == "puerta_ext" and v.get("lado") == "S"), None)
-        if pe is not None:
-            px0 = max(x, pe["a"] - 0.6)
-            px1 = x + w if (x + w) - pe["b"] < w / 2 else min(x + w, pe["b"] + 3.0)
-            pz, pdp = z0 + 2.55, 1.8
+        PO = layout.porche(blq, nivel_vanos[id(zs[0][2])])
+        if PO is not None:
+            px0, px1, pz, pdp = PO["x0"], PO["x1"], z0 + PO["z"], PO["fondo"]
             E.caja(px0, y - pdp, pz, px1 - px0, pdp, 0.14, corr["techo"])
             for k in range(int((px1 - px0) / 0.6) + 1):
                 E.caja(min(px0 + k * 0.6, px1 - 0.1), y - pdp, pz - 0.18, 0.1, pdp, 0.18, "#6B4B32")
-            for xx in layout.postes_porche(px0, px1, nivel_vanos[id(zs[0][2])]):
+            for xx in PO["postes"]:
                 E.caja(xx, y - pdp, z0, 0.2, 0.2, pz - z0, "#6B4B32")
     if "pergola" in corr["rasgos"]:
         PG = layout.pergola(blq)

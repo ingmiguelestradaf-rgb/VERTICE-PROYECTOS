@@ -240,7 +240,7 @@ def hidraulica(dx, proy, blq, cuartos, ox, oy, nivel_idx, primero_global):
                 # A escala de su volumen (tirante útil 2.50 m) y fuera de la losa de cimentación y de las zapatas de la
                 # marquesina: antes era un símbolo de 2.0 x 1.6 m que con pilotis quedaba bajo las columnas. La succión
                 # rodea por el poniente; antes cruzaba el local comercial 1 hasta el cuarto de máquinas.
-                sep_ = (blq["pilotis"]["fondo"] + 0.6) if blq.get("pilotis") else 0.8
+                sep_ = ((blq.get("pilotis") or blq["porche"])["fondo"] + 0.6) if blq.get("pilotis") or blq.get("porche") else 0.8
                 vol = proy.get("_cisterna_m3", 10)
                 fo = max(1.6, min(4.0, blq["y"] - sep_ - 1.5))
                 an = max(2.0, math.ceil(vol / 2.5 / fo * 10) / 10)

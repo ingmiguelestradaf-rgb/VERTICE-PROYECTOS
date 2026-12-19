@@ -12,6 +12,8 @@ completo, estudio de mecánica de suelos y firma de DRO / corresponsable):
 """
 import math
 
+from . import layout
+
 Q_ADM = {"default": 15.0, "mamposteria": 12.0}       # t/m² (supuesto)
 C_SISMICO = 0.32                                     # supuesto zona Tijuana, suelo tipo II
 CV = {"habitacional": 190, "oficinas": 250, "comercial": 350, "hotel": 190,
@@ -202,9 +204,15 @@ def predimensionar(blq, niveles_lay, bloques):
         ("Cimentación", cim, f"q_adm supuesta {Q_ADM['default']} t/m²"),
         ("Sistema sismorresistente", f"Marcos dúctiles de concreto, Q = {Q:.0f}", f"V basal ≈ {V:.0f} t ({V / W * 100:.1f} % W)"),
     ]
+    res["huecos"] = [(c["x"], c["y"], c["w"], c["d"], c["n"]) for c in layout.huecos_losa(niveles_lay[-1][0])]
+    res["muros_cortante"] = []
     if total > 8:
-        res["tabla"].append(("Muros de cortante", "Núcleo de escaleras/elevadores en muros de concreto e = 25 cm",
-                             "Control de distorsiones (≤ 0.015)"))
+        # tramos reales del núcleo, dibujados en AP-02, E-01 y E-02 (antes la tabla los pedía y ningún plano los mostraba)
+        res["muros_cortante"] = mc = layout.muros_cortante(niveles_lay)
+        lx, ly = (sum(b - a for eje, _, a, b, _ in mc if eje == s) for s in ("h", "v"))
+        res["calc"].update(muros_Lx_m=round(lx, 2), muros_Ly_m=round(ly, 2), muros_e_cm=25)
+        res["tabla"].append(("Muros de cortante MC-1", "Núcleo de escaleras/elevadores en muros de concreto e = 25 cm",
+                             f"L = {lx:.2f} m en X y {ly:.2f} m en Y (distorsión ≤ 0.015)"))
     if extra:
         res["notas"].append("Torre desplantada sobre podio: columnas continuas hasta cimentación; evitar transferencias.")
     return res

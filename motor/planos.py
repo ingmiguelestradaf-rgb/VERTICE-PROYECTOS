@@ -79,8 +79,31 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
     # columna caía en una puerta
     for cx, cy, b_, h_ in blq.get("columnas", ()):
         dx.rect(cx + ox - b_ / 2, cy + oy - h_ / 2, b_, h_, "A-MUROS")
+    # muros de concreto del núcleo (mismos que E-01 y E-02)
+    for eje_, c_, a_, b_, e_ in blq.get("muros_cortante", ()):
+        if eje_ == "h":
+            dx.rect(a_ + ox, c_ - e_ / 2 + oy, b_ - a_, e_, "A-MUROS")
+        else:
+            dx.rect(c_ - e_ / 2 + ox, a_ + oy, e_, b_ - a_, "A-MUROS")
     P = blq.get("pilotis")
     extra_cota = 0.0
+    PO = blq.get("porche")
+    if PO and not P and cuartos and cuartos[0].get("piso", 0) == 0:
+        # porche de edificios: proyección de la cubierta y postes (antes sólo aparecía en fachadas y render)
+        f = PO["fondo"]
+        extra_cota = f + (0.35 + max(0.12, escala_txt * 0.6) if texto else 0.1)
+        n_ = max(1, int((PO["x1"] - PO["x0"]) / 0.45))
+        for i in range(n_):
+            q0, q1 = (PO["x0"] + (PO["x1"] - PO["x0"]) * t_ / n_ for t_ in (i, i + 0.65))
+            dx.linea((q0 + ox, blq["y"] - f + oy), (q1 + ox, blq["y"] - f + oy), "COTAS")
+        for q in (PO["x0"], PO["x1"]):
+            for i in range(4):
+                dx.linea((q + ox, blq["y"] - f * i / 4 + oy), (q + ox, blq["y"] - f * (i + 0.65) / 4 + oy), "COTAS")
+        for xx in PO["postes"]:
+            dx.rect(xx + ox, blq["y"] - f + oy, 0.2, 0.2, "A-MUROS")
+        if texto:
+            dx.texto(((PO["x0"] + PO["x1"]) / 2 + ox, blq["y"] - f - 0.35 + oy), "PORCHE DE MADERA (PROYECCIÓN)",
+                     max(0.12, escala_txt * 0.6), "A-AREA", centrado=True)
     if P and cuartos and cuartos[0].get("piso", 0) == 0:
         # la cota inferior se recorre por fuera de la marquesina y de su leyenda (antes se encimaban)
         extra_cota = P["fondo"] + (0.35 + max(0.12, escala_txt * 0.6) if texto else 0.1)
@@ -487,10 +510,11 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
         if lado == "E" and "porche" in corr["rasgos"] and zs:
             # porche de la fachada principal visto de canto en la lateral (fondo 1.80 m, como render y A-05; antes
             # sólo aparecía en la fachada sur)
-            pe = next((v for v in nivel_vanos[id(zs[0][2])] if v["tipo"] == "puerta_ext" and v.get("lado") == "S"), None)
-            if pe is not None:
-                dx.rect(ox + blq["y"] - 1.8, oy + z0 + 2.37, 1.8, 0.32, "A-FACHADA")
-                dx.rect(ox + blq["y"] - 1.8, oy + z0, 0.2, 2.37, "A-FACHADA")
+            PO = layout.porche(blq, nivel_vanos[id(zs[0][2])])
+            if PO is not None:
+                zv = PO["z"] - 0.18
+                dx.rect(ox + blq["y"] - PO["fondo"], oy + z0 + zv, PO["fondo"], 0.32, "A-FACHADA")
+                dx.rect(ox + blq["y"] - PO["fondo"], oy + z0, 0.2, zv, "A-FACHADA")
         if "volado" in corr["rasgos"] and blq["sistema"] != "acero":
             # losa en volado de la fachada principal: misma geometría que render, A-05 y Blender (layout.volado);
             # antes AP-03 no la dibujaba. En la lateral oriente se ve de canto, volando hacia la calle
@@ -533,13 +557,12 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
                     dx.rect(x0 + xx - blq["x"], oy + z0 + zb1, PL["ancho"], ztop - z0 - zb1, "A-FACHADA")
             # porche y jardinera: misma geometría que A-05 y render (antes AP-03 no los dibujaba)
             v0 = nivel_vanos[id(zs[0][2])]
-            pe = next((v for v in v0 if v["tipo"] == "puerta_ext" and v.get("lado") == "S"), None)
-            if "porche" in corr["rasgos"] and pe is not None:
-                pa_ = max(0.0, pe["a"] - blq["x"] - 0.6)
-                pb_ = L if L - (pe["b"] - blq["x"]) < L / 2 else min(L, pe["b"] - blq["x"] + 3.0)
-                dx.rect(x0 + pa_, oy + z0 + 2.37, pb_ - pa_, 0.32, "A-FACHADA")
-                for xx in layout.postes_porche(blq["x"] + pa_, blq["x"] + pb_, v0):
-                    dx.rect(x0 + xx - blq["x"], oy + z0, 0.2, 2.37, "A-FACHADA")
+            PO = layout.porche(blq, v0)
+            if "porche" in corr["rasgos"] and PO is not None:
+                zv = PO["z"] - 0.18
+                dx.rect(x0 + PO["x0"] - blq["x"], oy + z0 + zv, PO["x1"] - PO["x0"], 0.32, "A-FACHADA")
+                for xx in PO["postes"]:
+                    dx.rect(x0 + xx - blq["x"], oy + z0, 0.2, zv, "A-FACHADA")
             if "jardinera" in corr["rasgos"]:
                 libres, cur = [], 0.0
                 for a_, b_ in sorted((v["a"] - blq["x"], v["b"] - blq["x"]) for v in v0 if v.get("lado") == "S"):

@@ -31,6 +31,17 @@ def _ejes(dx, blq, est, ox, oy):
         dx.cota((x0 - ext * 0.6, y0 + y1), (x0 - ext * 0.6, y0 + y2), -0.3)
 
 
+def _muros_cortante(dx, est, ox, oy, th):
+    """Muros de concreto del núcleo, continuos desde la cimentación (antes sólo aparecían en la tabla)."""
+    for eje, c, a, b, e in est.get("muros_cortante", ()):
+        if eje == "h":
+            dx.rect(a + ox, c - e / 2 + oy, b - a, e, "E-MUROS")
+        else:
+            dx.rect(c - e / 2 + ox, a + oy, e, b - a, "E-MUROS")
+        px, py = ((a + b) / 2, c + (0.55 if eje == "h" else 0)) if eje == "h" else (c - 0.8, (a + b) / 2)
+        dx.texto((px + ox, py + oy), "MC-1", th * 0.6, "E-TEXTO", centrado=True)
+
+
 def cimentacion(dx, blq, est, ox, oy):
     _ejes(dx, blq, est, ox, oy)
     th = max(0.2, max(blq["w"], blq["d"]) / 90)
@@ -56,6 +67,14 @@ def cimentacion(dx, blq, est, ox, oy):
         dx.rect(x + ox - B / 2, y + oy - B / 2, B, B, "E-ZAPATAS")
     for x, y, b, h in est["columnas"]:
         dx.rect(x + ox - b / 2, y + oy - h / 2, b, h, "E-COLUMNAS")
+    _muros_cortante(dx, est, ox, oy, th)
+    PO = blq.get("porche")
+    if PO:
+        for xx in PO["postes"]:
+            dx.rect(xx + 0.1 - 0.3 + ox, blq["y"] - PO["fondo"] + 0.1 - 0.3 + oy, 0.6, 0.6, "E-ZAPATAS")
+            dx.rect(xx + ox, blq["y"] - PO["fondo"] + oy, 0.2, 0.2, "E-COLUMNAS")
+        dx.texto((PO["x0"] + ox, blq["y"] - PO["fondo"] - 0.9 + oy), "ZA-P: ZAPATA AISLADA 60x60 CM BAJO POSTE DE PORCHE 20x20 CM",
+                 th * 0.6, "E-TEXTO")
     P = blq.get("pilotis")
     if P:
         # columnas de la marquesina con zapata aislada, separada de la losa de cimentación del edificio (antes E-01 de
@@ -114,12 +133,21 @@ def planta_est(dx, blq, est, cuartos, ox, oy):
                 dx.linea((blq["x"] + e + ox, blq["y"] + oy), (blq["x"] + e + ox, blq["y"] - VO["fondo"] + oy), "E-TRABES")
         dx.texto((blq["x"] + ox + 0.4, blq["y"] - VO["fondo"] / 2 + oy),
                  f"LV-1 (SÓLO AZOTEA): VOLADO {VO['fondo']:.2f} m", th * 0.7, "E-TEXTO")
+    for hx, hy, hw, hd, _ in est.get("huecos", ()):
+        # cubos de escalera y elevadores: hueco en la losa (antes E-02 rotulaba losa L-1 sobre ellos)
+        dx.rect(hx + ox, hy + oy, hw, hd, "E-LOSA")
+        dx.linea((hx + ox, hy + oy), (hx + hw + ox, hy + hd + oy), "E-LOSA")
+        dx.linea((hx + ox, hy + hd + oy), (hx + hw + ox, hy + oy), "E-LOSA")
+        dx.texto((hx + hw / 2 + ox, hy + hd / 2 + oy), "HUECO", th * 0.7, "E-TEXTO", centrado=True)
+    _muros_cortante(dx, est, ox, oy, th)
     c = est["calc"]
     ex, ey = est["ejes_x"], est["ejes_y"]
     for i in range(len(ex) - 1):
         for j in range(len(ey) - 1):
             cx = blq["x"] + ox + (ex[i] + ex[i + 1]) / 2
             cy = blq["y"] + oy + (ey[j] + ey[j + 1]) / 2
+            if any(hx < cx - ox < hx + hw and hy < cy - oy < hy + hd for hx, hy, hw, hd, _ in est.get("huecos", ())):
+                cy = blq["y"] + oy + ey[j] + 0.9                     # la losa queda en el pasillo, no en el cubo
             dx.texto((cx, cy), f"L-1 h={c['losa_cm']}", th * 0.8, "E-TEXTO", centrado=True)
     dx.texto((blq["x"] + ox, blq["y"] + oy - 3),
              f"C-1 {c['columna_cm']}x{c['columna_cm']}   T-1 {c['trabe_cm']}   f'c={c['fc']} kg/cm2   fy=4200 kg/cm2", th, "E-TEXTO")

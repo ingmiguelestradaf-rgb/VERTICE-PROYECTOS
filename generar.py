@@ -70,7 +70,7 @@ class Hoja:
 
 def y_titulos(proy):
     """Con marquesina sobre pilotis la cota inferior de la planta baja; los títulos bajan lo mismo (antes se encimaban)."""
-    ps = [b["pilotis"]["fondo"] for b in proy["bloques"] if b.get("pilotis")]
+    ps = [(b.get("pilotis") or b["porche"])["fondo"] for b in proy["bloques"] if b.get("pilotis") or b.get("porche")]
     if not ps:
         return None
     return -max(0.3, max(max(b["w"], b["d"]) for b in proy["bloques"]) / 45) * 6.5 - max(ps) - 0.6
@@ -154,6 +154,8 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
     for i, blq in enumerate(proy["bloques"]):
         if "pilotis" in corr["rasgos"] and len(blq["niveles"]) > 1:
             blq["pilotis"] = layout.pilotis(blq, lays[i][0][1])
+        if "porche" in corr["rasgos"] and blq["sistema"] == "marcos":
+            blq["porche"] = layout.porche(blq, lays[i][0][1])       # para AP-02, E-01 e instalaciones
         if "volado" in corr["rasgos"] and blq["sistema"] != "acero":
             # losa en volado de la fachada principal: la pluvial y el presupuesto la cuentan (antes sólo se dibujaba)
             blq["volado"] = layout.volado(blq, corr["rasgos"], lays[i][1][1] if len(lays[i]) > 1 else None)
@@ -166,6 +168,7 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
     for blq, est in zip(proy["bloques"], ests):
         if blq["sistema"] == "marcos":
             blq["columnas"] = est["columnas"]                       # para AP-02 e instalaciones
+            blq["muros_cortante"] = est["muros_cortante"]
             blq["columna_b"] = est["calc"]["columna_cm"] / 100      # para la estructura aparente
     rev = revision.revisar(proy, lays)
     # rasgos pedidos en el spec que la fachada no admite: antes se omitían en silencio (p. ej. jardinera en un frente
