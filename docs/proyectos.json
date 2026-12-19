@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-19-edificio-tropical-moderna",
+  "fecha": "2026-12-19",
+  "nombre": "Torre Sombra de Palma",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Tropical moderna",
+  "area": 8424.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-18-edificio-brutalista",
   "fecha": "2026-12-18",
   "nombre": "Torre Cimbra Viva",
