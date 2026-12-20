@@ -156,6 +156,8 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
             blq["pilotis"] = layout.pilotis(blq, lays[i][0][1])
         if "porche" in corr["rasgos"] and blq["sistema"] == "marcos":
             blq["porche"] = layout.porche(blq, lays[i][0][1])       # para AP-02, E-01 e instalaciones
+        if "pergola" in corr["rasgos"] and blq["sistema"] == "marcos":
+            blq["pergola"] = layout.pergola(blq)                    # para AP-01, AP-02 y E-01
         if "volado" in corr["rasgos"] and blq["sistema"] != "acero":
             # losa en volado de la fachada principal: la pluvial y el presupuesto la cuentan (antes sólo se dibujaba)
             blq["volado"] = layout.volado(blq, corr["rasgos"], lays[i][1][1] if len(lays[i]) > 1 else None)
@@ -328,7 +330,12 @@ def ejecutivo_basico(carpeta, datos, proy, lays, ests, ins, sep):
     for clave_h, tit, d in (("IH-01", "Instalación hidráulica y contra incendio", "ih"), ("IS-01", "Instalación sanitaria y pluvial", "is"),
                             ("IE-01", "Instalación eléctrica", "ie"), ("IG-01", "Instalación de gas LP", "ig")):
         h = J.nueva(clave_h, tit, gris=True, disciplina="Instalaciones")
-        H = Fila(h["dx"], sep, y_titulos(proy))
+        yt = y_titulos(proy)
+        if d == "ih" and any(b["sistema"] == "marcos" and b["y"] >= 2.5 for b in proy["bloques"]):
+            # título debajo de la cisterna enterrada (hasta 4.00 m de fondo frente al edificio): antes se encimaban
+            ps = [(b.get("pilotis") or b.get("porche") or dict(fondo=0.2))["fondo"] + 0.6 for b in proy["bloques"]]
+            yt = min(yt or 0.0, -(max(ps) + 4.0 + 1.1))
+        H = Fila(h["dx"], sep, yt)
         primero = True
         for i, blq in enumerate(proy["bloques"]):
             if blq["nombre"].startswith("Villa") and i > 1:

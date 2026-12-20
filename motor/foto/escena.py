@@ -49,6 +49,7 @@ def exportar(ruta, proy, lays, corr, plan, nombre, r_est=None, spec=None):
                                                          lays[bi][1][1] if len(lays[bi]) > 1 else None),
                             volado=layout.volado(blq, corr.get("rasgos", []), lays[bi][1][1] if len(lays[bi]) > 1 else None),
                             porche=layout.porche(blq, lays[bi][0][1]) if "porche" in corr.get("rasgos", []) else None,
+                            pergola=layout.pergola(blq) if "pergola" in corr.get("rasgos", []) else None,
                             columnas_aparentes=layout.columnas_aparentes(blq)
                             if "estructura_aparente" in corr.get("rasgos", []) and blq["sistema"] != "mamposteria" else None,
                             marco_x0=round(blq["x"] + layout.inicio_marco(lays[bi][1][1], blq["x"], blq["w"]), 3)

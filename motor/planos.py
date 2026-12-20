@@ -85,6 +85,22 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
             dx.rect(a_ + ox, c_ - e_ / 2 + oy, b_ - a_, e_, "A-MUROS")
         else:
             dx.rect(c_ - e_ / 2 + ox, a_ + oy, e_, b_ - a_, "A-MUROS")
+    PG = blq.get("pergola")
+    if PG and cuartos and cuartos[0].get("piso", 0) == 0:
+        # pérgola posterior: proyección, viga madrina y postes (antes sólo aparecía en fachada y render)
+        n_ = max(1, int((PG["x1"] - PG["x0"]) / 0.45))
+        for i in range(n_):
+            q0, q1 = (PG["x0"] + (PG["x1"] - PG["x0"]) * t_ / n_ for t_ in (i, i + 0.65))
+            dx.linea((q0 + ox, PG["y1"] + oy), (q1 + ox, PG["y1"] + oy), "COTAS")
+        for q in (PG["x0"], PG["x1"]):
+            for i in range(5):
+                q0, q1 = (PG["y0"] + (PG["y1"] - PG["y0"]) * t_ / 5 for t_ in (i, i + 0.65))
+                dx.linea((q + ox, q0 + oy), (q + ox, q1 + oy), "COTAS")
+        for xx in PG["postes"]:
+            dx.rect(xx + ox, PG["y_poste"] + oy, PG["poste"], PG["poste"], "A-MUROS")
+        if texto:
+            dx.texto(((PG["x0"] + PG["x1"]) / 2 + ox, (PG["y0"] + PG["y_poste"]) / 2 + oy), "PÉRGOLA DE MADERA (PROYECCIÓN)",
+                     max(0.12, escala_txt * 0.6), "A-AREA", centrado=True)
     P = blq.get("pilotis")
     extra_cota = 0.0
     PO = blq.get("porche")
@@ -153,6 +169,14 @@ def _vano(dx, v):
             dx.linea((a, c), (b, c), "A-VANOS")
         else:
             dx.linea((c, a), (c, b), "A-VANOS")
+        if v.get("acceso") and v["eje"] == "h" and v.get("lado") in ("S", "N"):
+            # puerta de vidrio del local comercial en el tramo menor del aparador: una hoja o dos si pasa de 1.30 m
+            an = min(b - a, 1.8)
+            m, s = (a + b) / 2, 1 if v["lado"] == "S" else -1
+            p0, p1 = m - an / 2, m + an / 2
+            for h, e in ([(p0, p1)] if an <= 1.3 else [(p0, m), (p1, m)]):
+                dx.linea((h, c), (h, c + s * abs(e - h)), "A-PUERTAS")
+                _arc90(dx, (h, c), abs(e - h), 90 if s > 0 else 270, 0 if e > h else 180)
     elif v["tipo"] == "puerta_ext" and v.get("corrediza"):
         # cancel corredizo: dos hojas de vidrio traslapadas, sin abatimiento
         m = (a + b) / 2

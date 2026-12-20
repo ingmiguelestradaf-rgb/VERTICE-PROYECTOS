@@ -448,6 +448,9 @@ def librar_columnas(blq, hojas, vanos):
                 q = dict(v, a=round(t[0], 3), b=round(t[1], 3))
                 if v.get("corrediza") and t != mayor:
                     q["tipo"] = "ventana"; q.pop("corrediza")      # sólo el tramo mayor es cancel corredizo
+                if v["tipo"] == "porton" and len(tramos) > 1 and t == min(tramos, key=lambda t_: t_[1] - t_[0]) \
+                        and t[1] - t[0] >= 0.9:
+                    q["acceso"] = True      # puerta de vidrio del local (antes AP-02 sólo mostraba aparador, sin entrada)
                 out.append(q)
             continue
         # tramo de muro compartido por los locales que comunica el vano
@@ -716,11 +719,15 @@ def muros_cortante(lays, e=0.25, minimo=1.20):
 
 
 def pergola(blq):
-    """Geometría de la pérgola posterior en coordenadas absolutas (x a lo ancho, y hacia el fondo)."""
+    """Geometría de la pérgola posterior en coordenadas absolutas (x a lo ancho, y hacia el fondo). En plantas bajas
+    altas de marcos (4.50 m) las vigas van al nivel del cabezal de ventanas y canceles (h - 0.80 m): antes quedaban a
+    2.70 m y cruzaban los vidrios de la fachada norte (gimnasio y salón de usos múltiples)."""
+    h = blq["niveles"][0]["h"]
+    z = round(max(PERGOLA_Z, h - 0.8), 2) if blq.get("sistema") == "marcos" and h >= 4.0 else PERGOLA_Z
     x0, w, y1 = blq["x"], blq["w"], blq["y"] + blq["d"]
     postes = postes_pergola(x0, w)
     claro = max((b - a for a, b in zip(postes, postes[1:])), default=0.0)
-    return dict(x0=x0, x1=x0 + w, y0=y1, y1=y1 + PERGOLA_FONDO, z=PERGOLA_Z, viga=PERGOLA_VIGA, ancho_viga=0.08,
+    return dict(x0=x0, x1=x0 + w, y0=y1, y1=y1 + PERGOLA_FONDO, z=z, viga=PERGOLA_VIGA, ancho_viga=0.08,
                 vigas=[round(x0 + k * PERGOLA_SEP, 3) for k in range(int(w / PERGOLA_SEP))],
                 postes=postes, claro=round(claro, 2), madrina=PERGOLA_MADRINA,
                 y_poste=round(y1 + PERGOLA_FONDO - 0.3, 3), poste=PERGOLA_POSTE)

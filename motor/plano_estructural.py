@@ -9,7 +9,8 @@ def capas(dx):
     dx.capa("E-TEXTO", VERDE); dx.capa("E-LOSA", GRIS, "HIDDEN")
 
 
-def _ejes(dx, blq, est, ox, oy):
+def _ejes(dx, blq, est, ox, oy, extra_n=0.0):
+    """`extra_n` aleja los globos y cotas del lado norte (zapatas de la pérgola posterior en E-01)."""
     x0, y0, w, d = blq["x"] + ox, blq["y"] + oy, blq["w"], blq["d"]
     ex = est["ejes_x"]; ey = est["ejes_y"]
     if est["sistema"] == "mamposteria":
@@ -17,11 +18,11 @@ def _ejes(dx, blq, est, ox, oy):
     r = max(0.35, max(w, d) / 70)
     ext = r * 4
     for i, x in enumerate(ex):
-        dx.linea((x0 + x, y0 - ext), (x0 + x, y0 + d + ext), "E-EJES")
-        dx.circulo((x0 + x, y0 + d + ext + r), r, "E-EJES")
-        dx.texto((x0 + x, y0 + d + ext + r), str(i + 1), r, "E-TEXTO", centrado=True)
+        dx.linea((x0 + x, y0 - ext), (x0 + x, y0 + d + extra_n + ext), "E-EJES")
+        dx.circulo((x0 + x, y0 + d + extra_n + ext + r), r, "E-EJES")
+        dx.texto((x0 + x, y0 + d + extra_n + ext + r), str(i + 1), r, "E-TEXTO", centrado=True)
     for x1, x2 in zip(ex, ex[1:]):
-        dx.cota((x0 + x1, y0 + d + ext * 0.6), (x0 + x2, y0 + d + ext * 0.6), 0.3)
+        dx.cota((x0 + x1, y0 + d + extra_n + ext * 0.6), (x0 + x2, y0 + d + extra_n + ext * 0.6), 0.3)
     L = letras(len(ey))
     for j, y in enumerate(ey):
         dx.linea((x0 - ext, y0 + y), (x0 + w + ext, y0 + y), "E-EJES")
@@ -43,7 +44,7 @@ def _muros_cortante(dx, est, ox, oy, th):
 
 
 def cimentacion(dx, blq, est, ox, oy):
-    _ejes(dx, blq, est, ox, oy)
+    _ejes(dx, blq, est, ox, oy, 2.6 if blq.get("pergola") else 0.0)
     th = max(0.2, max(blq["w"], blq["d"]) / 90)
     if est["sistema"] == "mamposteria":
         B = est["zap_corrida"]
@@ -74,6 +75,15 @@ def cimentacion(dx, blq, est, ox, oy):
             dx.rect(xx + 0.1 - 0.3 + ox, blq["y"] - PO["fondo"] + 0.1 - 0.3 + oy, 0.6, 0.6, "E-ZAPATAS")
             dx.rect(xx + ox, blq["y"] - PO["fondo"] + oy, 0.2, 0.2, "E-COLUMNAS")
         dx.texto((PO["x0"] + ox, blq["y"] - PO["fondo"] - 0.9 + oy), "ZA-P: ZAPATA AISLADA 60x60 CM BAJO POSTE DE PORCHE 20x20 CM",
+                 th * 0.6, "E-TEXTO")
+    PG = blq.get("pergola")
+    if PG:
+        # postes de la pérgola posterior con zapata aislada, fuera de la losa de cimentación (antes faltaban en E-01)
+        for xx in PG["postes"]:
+            cx, cy = xx + PG["poste"] / 2 + ox, PG["y_poste"] + PG["poste"] / 2 + oy
+            dx.rect(cx - 0.3, cy - 0.3, 0.6, 0.6, "E-ZAPATAS")
+            dx.rect(cx - 0.1, cy - 0.1, 0.2, 0.2, "E-COLUMNAS")
+        dx.texto((blq["x"] + 0.8 + ox, PG["y_poste"] - 0.75 + oy), "ZA-P: ZAPATA AISLADA 60x60 CM BAJO POSTE DE PÉRGOLA 20x20 CM",
                  th * 0.6, "E-TEXTO")
     P = blq.get("pilotis")
     if P:

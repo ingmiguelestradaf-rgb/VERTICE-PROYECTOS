@@ -430,15 +430,16 @@ for blq in E["bloques"]:
                 G.caja("madera", xx, y0 - pdp, 0, xx + 0.2, y0 - pdp + 0.2, pz)
     if "pergola" in ras:
         # misma geometría que motor/layout.pergola (render, AP-03 y A-05): vuelo 2.50 m, postes a 2.20 m
+        zg = (blq.get("pergola") or {}).get("z", 2.7)      # en plantas bajas altas sube al cabezal de las ventanas
         for i in range(int(w / 0.6)):
-            G.caja("madera", x0 + i * 0.6, y0 + d, 2.7, x0 + i * 0.6 + 0.08, y0 + d + 2.5, 2.88)
+            G.caja("madera", x0 + i * 0.6, y0 + d, zg, x0 + i * 0.6 + 0.08, y0 + d + 2.5, zg + 0.18)
         # viga madrina 10 x 25 y postes a claros iguales <= 3.60 m (antes sólo dos postes en los extremos)
-        G.caja("madera", x0, y0 + d + 2.25, 2.45, x0 + w, y0 + d + 2.35, 2.7)
+        G.caja("madera", x0, y0 + d + 2.25, zg - 0.25, x0 + w, y0 + d + 2.35, zg)
         a_, b_ = x0 + 0.2, x0 + w - 0.4
         n_ = max(1, int(-(-(b_ - a_) // 3.6)))
         for k in range(n_ + 1):
             xx = a_ + (b_ - a_) * k / n_
-            G.caja("madera", xx, y0 + d + 2.2, 0, xx + 0.2, y0 + d + 2.4, 2.45)
+            G.caja("madera", xx, y0 + d + 2.2, 0, xx + 0.2, y0 + d + 2.4, zg - 0.25)
     if blq.get("pilotis"):
         # marquesina de concreto sobre pilotis (misma geometría que render.py, AP-03 y A-05)
         P = blq["pilotis"]
