@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-20-edificio-contemporanea",
+  "fecha": "2026-12-20",
+  "nombre": "Torre Horizonte",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Contemporánea",
+  "area": 6240.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-19-edificio-tropical-moderna",
   "fecha": "2026-12-19",
   "nombre": "Torre Sombra de Palma",
