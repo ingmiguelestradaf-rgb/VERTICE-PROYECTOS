@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-21-edificio-nordica",
+  "fecha": "2026-12-21",
+  "nombre": "Torre Bosque Boreal",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Nórdica (Escandinava)",
+  "area": 8580.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-20-edificio-contemporanea",
   "fecha": "2026-12-20",
   "nombre": "Torre Horizonte",
