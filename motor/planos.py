@@ -56,14 +56,27 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
             h = max(0.12, min(escala_txt * 1.4, min(w, d) / 7))
             # el nombre no rebasa el ancho del local (en deptos de 3.6 m "RECÁMARA PRINCIPAL" se encimaba con el
             # nombre del local vecino); ancho medido en lámina ≈ 0.95·h por carácter en mayúsculas
-            h = max(0.08, min(h, 0.92 * w / (0.95 * max(1, len(c["n"])))))
+            h0 = h
+            lineas = [c["n"].upper()]
+            h = max(0.08, min(h0, 0.92 * w / (0.95 * max(1, len(c["n"])))))
+            pal = lineas[0].split()
+            if len(pal) > 1 and h < h0 and d > h0 * 6:
+                # nombre largo en local angosto (p. ej. "RECÁMARA PRINCIPAL" en recámaras de 3 m de los deptos
+                # de 6 por nivel): en dos renglones en vez de encogerlo hasta quedar ilegible
+                k = min(range(1, len(pal)), key=lambda i: max(len(" ".join(pal[:i])), len(" ".join(pal[i:]))))
+                l2 = [" ".join(pal[:k]), " ".join(pal[k:])]
+                h2 = max(0.08, min(h0, 0.92 * w / (0.95 * max(len(s) for s in l2))))
+                if h2 > h * 1.15:
+                    lineas, h = l2, h2
+            nmax = max(len(s) for s in lineas)
             yt = y + d / 2
             for cx, cy, b_, h_ in blq.get("columnas", ()):
                 # el rótulo baja si una columna exenta le cae encima
-                if abs(cx + ox - x - w / 2) < 0.48 * h * len(c["n"]) + b_ / 2 and abs(cy + oy - yt) < h * 1.6 + h_ / 2 \
+                if abs(cx + ox - x - w / 2) < 0.48 * h * nmax + b_ / 2 and abs(cy + oy - yt) < h * 1.6 * len(lineas) + h_ / 2 \
                         and x + 0.5 < cx + ox < x + w - 0.5 and y + 0.5 < cy + oy < y + d - 0.5:
                     yt = cy + oy - h_ / 2 - h * 1.4
-            dx.texto((x + w / 2, yt + h * 0.3), c["n"].upper(), h, "A-TEXTO", centrado=True)
+            for i, s in enumerate(lineas):
+                dx.texto((x + w / 2, yt + h * 0.3 + h * 1.25 * (len(lineas) - 1 - i)), s, h, "A-TEXTO", centrado=True)
             dx.texto((x + w / 2, yt - h * 1.0), f"{w * d:.1f} m2", h * 0.75, "A-AREA", centrado=True)
         if c["t"] == "escalera":
             _escalera(dx, c, ox, oy)

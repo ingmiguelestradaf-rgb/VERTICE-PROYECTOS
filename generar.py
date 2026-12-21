@@ -29,6 +29,9 @@ from motor.hojas import Juego, Fila
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(RAIZ, "docs", "proyectos")
+# rasgos que el arquitecto elige en el spec (PROYECTO_DEL_DIA.md); los demás de cada corriente son propios de ella
+RASGOS_SPEC = ("volado", "celosia", "parteluces", "pergola", "porche", "marco", "muro_acento", "jardinera",
+               "estructura_aparente", "pilotis", "muro_cortina", "ventana_corrida", "alero_amplio")
 
 
 def slug(s):
@@ -95,7 +98,11 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
     if spec.get("paleta"):
         corr.update(spec["paleta"])
     if spec.get("rasgos"):
-        corr["rasgos"] = spec["rasgos"]
+        # los rasgos del spec sustituyen a los elegibles de la corriente, pero se conservan los propios de la corriente
+        # que el spec no puede pedir (p. ej. `sin_alero` de la nórdica): antes se perdían y la cubierta nórdica salía con
+        # 0.60 m de alero en AP-03, render, Blender y pluvial aunque la corriente pide cubierta sin aleros
+        propios = [r_ for r_ in corr["rasgos"] if r_ not in RASGOS_SPEC and r_ not in spec["rasgos"]]
+        corr["rasgos"] = list(spec["rasgos"]) + propios
     proy = programa.generar(plan)
     if spec.get("modelo"):
         fusionar(proy, spec["modelo"])
