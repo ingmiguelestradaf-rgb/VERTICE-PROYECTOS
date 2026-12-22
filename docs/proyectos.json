@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-22-edificio-parametrica",
+  "fecha": "2026-12-22",
+  "nombre": "Torre Duna Viva",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Paramétrica / Orgánica",
+  "area": 11232.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-21-edificio-nordica",
   "fecha": "2026-12-21",
   "nombre": "Torre Bosque Boreal",
