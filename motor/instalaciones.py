@@ -103,6 +103,9 @@ def calcular(proy, plan, lays, area_total):
             techo += (b["pilotis"]["x1"] - b["pilotis"]["x0"]) * b["pilotis"]["fondo"]
         if b.get("volado"):
             techo += (b["volado"]["x1"] - b["volado"]["x0"]) * b["volado"]["fondo"]
+        if b.get("porche") and not b.get("pilotis"):
+            # la cubierta del porche también capta lluvia (antes no se sumaba); la pérgola es abierta y no cuenta
+            techo += (b["porche"]["x1"] - b["porche"]["x0"]) * b["porche"]["fondo"]
     i_mm = 100
     Qp = techo * i_mm / 3600
     gr = techo > 1500
@@ -144,6 +147,12 @@ def calcular(proy, plan, lays, area_total):
                    edificio="5,000 L centralizado con medidor por departamento", nave="300 L (comedor)",
                    plaza="5,000 L para food court", hotel="5,000 L x 2 (cocina, lavandería, calentadores)",
                    parque="2,000 L (restaurante)", museo="500 L (cafetería)")
+    # ubicación del tanque según la cubierta real (antes el texto era genérico y en edificios de azotea plana decía
+    # "en patio a nivel de piso (cubierta inclinada) o en azotea", sin decidir)
+    if any(b.get("cubierta_ligera") for b in proy["bloques"]):
+        gas_ubic = "En patio a nivel de piso (la cubierta es inclinada), ventilado, a > 3 m de flamas y de la cisterna"
+    else:
+        gas_ubic = "En azotea, sobre base de concreto y protegido con malla, ventilado, a > 3 m de flamas y de tomas de aire"
     res = dict(
         hidraulica=[("Dotación", f"{dot} {unidad} × {base:,.0f}", f"{D / 1000:,.1f} m³/día"),
                     ("Gasto medio / máx. diario", f"{Qm:.2f} / {Qmd:.2f} L/s", "Qmd = 1.2 Qm"),
@@ -172,7 +181,7 @@ def calcular(proy, plan, lays, area_total):
                    ("Tierra física", "Electrodo de cobre 3 m + registro", "Unión equipotencial, NOM-001-SEDE-2012"),
                    ("Energía renovable", f"Sistema FV interconectado ≈ {max(2, round(kw * 0.25)):,} kWp", "Opcional, recomendado")],
         gas=[("Combustible", "Gas LP", "NOM-004-SEDG-2004"),
-             ("Almacenamiento", f"Tanque estacionario {tanques[tip]}", "En patio a nivel de piso (cubierta inclinada) o en azotea, ventilado, a > 3 m de flamas"),
+             ("Almacenamiento", f"Tanque estacionario {tanques[tip]}", gas_ubic),
              ("Red", "Cobre tipo L Ø 3/8\" a 3/4\" con regulador de 2 etapas", "Prueba de hermeticidad a 1.5× presión de trabajo")],
     )
     if ci:
