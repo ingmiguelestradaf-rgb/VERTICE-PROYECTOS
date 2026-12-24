@@ -149,8 +149,13 @@ def calcular(proy, plan, lays, area_total):
                    parque="2,000 L (restaurante)", museo="500 L (cafetería)")
     # ubicación del tanque según la cubierta real (antes el texto era genérico y en edificios de azotea plana decía
     # "en patio a nivel de piso (cubierta inclinada) o en azotea", sin decidir)
-    if any(b.get("cubierta_ligera") for b in proy["bloques"]):
-        gas_ubic = "En patio a nivel de piso (la cubierta es inclinada), ventilado, a > 3 m de flamas y de la cisterna"
+    # En edificios de marcos con cubierta curva o inclinada generar.py fija blq["tanque_gas"] (patio) pero no
+    # `cubierta_ligera` (sólo mampostería): antes la tabla decía "En azotea" mientras IG-01 dibujaba el tanque en patio.
+    if any(b.get("cubierta_ligera") or b.get("tanque_gas") for b in proy["bloques"]):
+        from . import calendario
+        curva = calendario.CORRIENTES.get(plan.get("corriente"), {}).get("cubierta") == "curva"
+        gas_ubic = (f"En patio a nivel de piso (la cubierta es {'curva' if curva else 'inclinada'}), ventilado, "
+                    "a > 3 m de flamas y de la cisterna")
     else:
         gas_ubic = "En azotea, sobre base de concreto y protegido con malla, ventilado, a > 3 m de flamas y de tomas de aire"
     res = dict(
@@ -419,18 +424,44 @@ def puntos_bap_fachada(blq, vanos_niveles, n, e=0.12):
     reparto = {l_: 0 for l_ in lados}
     for k in range(n):
         reparto[lados[k % len(lados)]] += 1
-    pts = []
-    for l_, m in reparto.items():
+    # Separación mínima entre bajadas de un mismo paño: antes, si la fachada tenía un solo macizo libre, dos BAP caían
+    # en el mismo punto (Torre Prisma Rojo: 94.25 y 94.30 en el norte) y IS-01 mostraba 5 de las 6 calculadas.
+    SEP = 1.0
+    ks = layout.ejes_columnas(blq)
+    libres_l = {}
+    for l_ in lados:
         ini, L = (x, w) if l_ == "N" else (y, d)
         ocup = [(v["a"] - 0.3, v["b"] + 0.3) for vs in vanos_niveles for v in vs if v.get("lado") == l_]
         # tampoco sobre las columnas, que sobresalen del paño (antes una BAP podía caer en el eje de una columna)
-        ks = layout.ejes_columnas(blq)
         ocup += [(k - 0.45, k + 0.45) for k in (ks[0 if l_ == "N" else 1] if ks else ())]
         cand = [ini + 0.35 + 0.05 * i for i in range(int((L - 0.7) / 0.05) + 1)]
-        libres = [c for c in cand if not any(a < c < b for a, b in ocup)] or cand
+        libres_l[l_] = (ini, L, [c for c in cand if not any(a < c < b for a, b in ocup)] or cand)
+    elegidos = {l_: [] for l_ in lados}
+    pend = []
+    for l_, m in reparto.items():
+        ini, L, libres = libres_l[l_]
         for j in range(m):
             obj = ini + L * (j + 0.5) / m
-            c = min(libres, key=lambda q: abs(q - obj))
+            ok = [q for q in libres if all(abs(q - p) >= SEP for p in elegidos[l_])]
+            if ok:
+                elegidos[l_].append(min(ok, key=lambda q: abs(q - obj)))
+            else:
+                pend.append(l_)
+    for _ in pend:                 # sin lugar en su paño: al paño con más espacio libre restante
+        mejor = None
+        for l_ in lados:
+            ini, L, libres = libres_l[l_]
+            ok = [q for q in libres if all(abs(q - p) >= SEP for p in elegidos[l_])]
+            if ok:
+                q = max(ok, key=lambda q: min([abs(q - p) for p in elegidos[l_]] or [L]))
+                h = min([abs(q - p) for p in elegidos[l_]] or [L])
+                if mejor is None or h > mejor[0]:
+                    mejor = (h, l_, q)
+        if mejor:
+            elegidos[mejor[1]].append(mejor[2])
+    pts = []
+    for l_ in lados:
+        for c in sorted(elegidos[l_]):
             pts.append((round(c, 2), round(y + d + e, 2)) if l_ == "N" else
                        (round(x + w + e if l_ == "E" else x - e, 2), round(c, 2)))
     return pts

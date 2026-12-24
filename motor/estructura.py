@@ -194,8 +194,13 @@ def predimensionar(blq, niveles_lay, bloques):
                        CM_kgm2=round(cm), CV_kgm2=cv, P_serv_t=round(Ps, 1), Pu_t=round(Pu, 1), fc=fc,
                        columna_cm=bc, trabe_cm=f"{bt}x{ht}", losa_cm=h_losa, zapata_m=Bz,
                        q_adm_tm2=Q_ADM["default"], W_t=round(W, 1), Q=Q, c=C_SISMICO, V_basal_t=round(V, 1))
+    # holgura real entre zapatas vecinas en el claro más corto: antes el texto decía siempre "se traslapan" aunque
+    # el criterio (Bz > 0.7 del claro) también se activa con zapatas que no se tocan pero quedan casi juntas
+    holg = min(dxs + dys) - Bz
+    motivo = ("se traslapan" if holg <= 0 else
+              f"dejarían sólo {holg:.2f} m libres entre vecinas en el claro de {min(dxs + dys):.2f} m")
     cim = (f"Losa de cimentación con contratrabes {max(40, up(L*100/8,5)//2)}x{up(L*100/8,5)} cm "
-           f"(zapatas aisladas calculadas de {Bz:.1f} m se traslapan) — evaluar pilas según estudio geotécnico"
+           f"(zapatas aisladas calculadas de {Bz:.1f} m {motivo}) — evaluar pilas según estudio geotécnico"
            if losa_cim else f"Zapatas aisladas {Bz:.2f} x {Bz:.2f} m, h = {max(30, up(Bz*22,5)):.0f} cm, con contratrabes de liga")
     res["tabla"] = [
         ("Columnas C-1", f"{bc}x{bc} cm, f'c = {fc} kg/cm², fy = 4200 kg/cm²", f"Pu ≈ {Pu:.0f} t (interior)"),
