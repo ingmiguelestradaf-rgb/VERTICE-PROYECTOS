@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-24-edificio-high-tech",
+  "fecha": "2026-12-24",
+  "nombre": "Torre Prisma Rojo",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "High-Tech",
+  "area": 4680.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-23-edificio-colonial-mexicana",
   "fecha": "2026-12-23",
   "nombre": "Torre Portal de Cantera",
