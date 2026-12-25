@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-25-edificio-minimalista",
+  "fecha": "2026-12-25",
+  "nombre": "Torre Silencio Blanco",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Minimalista",
+  "area": 6552.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-24-edificio-high-tech",
   "fecha": "2026-12-24",
   "nombre": "Torre Prisma Rojo",
