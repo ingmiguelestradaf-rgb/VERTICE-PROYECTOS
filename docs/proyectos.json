@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-26-edificio-industrial",
+  "fecha": "2026-12-26",
+  "nombre": "Torre Fundidora",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Industrial",
+  "area": 4992.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-25-edificio-minimalista",
   "fecha": "2026-12-25",
   "nombre": "Torre Silencio Blanco",
