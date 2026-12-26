@@ -165,6 +165,9 @@ def construir(fecha, spec=None, salida=SALIDA, privado=PRIVADO, ejecutivo=True):
             blq["porche"] = layout.porche(blq, lays[i][0][1])       # para AP-02, E-01 e instalaciones
         if "pergola" in corr["rasgos"] and blq["sistema"] == "marcos":
             blq["pergola"] = layout.pergola(blq)                    # para AP-01, AP-02 y E-01
+            # material del spec para el rótulo de AP-02 (antes decía siempre "PÉRGOLA DE MADERA" aunque A-05 y el
+            # presupuesto ya tomaban el material del spec, p. ej. acero en la corriente industrial)
+            blq["pergola"]["material"] = layout.material_rasgo(mats.split(";"), ("pérgola", "pergola"), "madera termotratada")
         if "volado" in corr["rasgos"] and blq["sistema"] != "acero":
             # losa en volado de la fachada principal: la pluvial y el presupuesto la cuentan (antes sólo se dibujaba)
             blq["volado"] = layout.volado(blq, corr["rasgos"], lays[i][1][1] if len(lays[i]) > 1 else None)

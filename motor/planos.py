@@ -112,7 +112,7 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
         for xx in PG["postes"]:
             dx.rect(xx + ox, PG["y_poste"] + oy, PG["poste"], PG["poste"], "A-MUROS")
         if texto:
-            dx.texto(((PG["x0"] + PG["x1"]) / 2 + ox, (PG["y0"] + PG["y_poste"]) / 2 + oy), "PÉRGOLA DE MADERA (PROYECCIÓN)",
+            dx.texto(((PG["x0"] + PG["x1"]) / 2 + ox, (PG["y0"] + PG["y_poste"]) / 2 + oy), f"PÉRGOLA DE {PG.get('material', 'madera').upper()} (PROYECCIÓN)",
                      max(0.12, escala_txt * 0.6), "A-AREA", centrado=True)
     P = blq.get("pilotis")
     extra_cota = 0.0

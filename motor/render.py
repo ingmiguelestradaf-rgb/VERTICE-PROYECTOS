@@ -275,12 +275,15 @@ def _bloque(E, blq, lay, corr, rnd):
     if "pergola" in corr["rasgos"]:
         PG = layout.pergola(blq)
         zp = z0 + PG["z"]
+        # color según el material del spec (antes siempre madera aunque el spec pidiera acero o aluminio)
+        mat_pg = (blq.get("pergola") or {}).get("material", "madera")
+        c_pg, c_md = ("#6B4B32", "#5E4029") if "madera" in mat_pg else (corr["acento"], corr["acento"])
         for xv in PG["vigas"]:
-            E.caja(xv, PG["y0"], zp, PG["ancho_viga"], PG["y1"] - PG["y0"], PG["viga"], "#6B4B32")
+            E.caja(xv, PG["y0"], zp, PG["ancho_viga"], PG["y1"] - PG["y0"], PG["viga"], c_pg)
         # viga madrina bajo las vigas, sobre los postes
-        E.caja(PG["x0"], PG["y_poste"] + 0.05, zp - PG["madrina"], PG["x1"] - PG["x0"], 0.10, PG["madrina"], "#5E4029")
+        E.caja(PG["x0"], PG["y_poste"] + 0.05, zp - PG["madrina"], PG["x1"] - PG["x0"], 0.10, PG["madrina"], c_md)
         for xx in PG["postes"]:
-            E.caja(xx, PG["y_poste"], z0, PG["poste"], PG["poste"], zp - PG["madrina"] - z0, "#6B4B32")
+            E.caja(xx, PG["y_poste"], z0, PG["poste"], PG["poste"], zp - PG["madrina"] - z0, c_pg)
     if "estructura_aparente" in corr["rasgos"] and blq["sistema"] != "mamposteria":
         # columnas reales de la retícula, que sobresalen del paño en las cuatro fachadas (layout.columnas_aparentes)
         CA = layout.columnas_aparentes(blq)
