@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-27-edificio-deconstructivista",
+  "fecha": "2026-12-27",
+  "nombre": "Torre Fractura",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Deconstructivista",
+  "area": 7020.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-26-edificio-industrial",
   "fecha": "2026-12-26",
   "nombre": "Torre Fundidora",
