@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-28-edificio-californiana",
+  "fecha": "2026-12-28",
+  "nombre": "Torre Misión del Mar",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Californiana (Mission Revival)",
+  "area": 9360.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-27-edificio-deconstructivista",
   "fecha": "2026-12-27",
   "nombre": "Torre Fractura",
