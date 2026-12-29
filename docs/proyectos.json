@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-29-edificio-regionalismo-mexicano",
+  "fecha": "2026-12-29",
+  "nombre": "Torre Rosa Mexicano",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Regionalismo mexicano (arquitectura emocional)",
+  "area": 6864.0,
+  "terreno": 1800.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-28-edificio-californiana",
   "fecha": "2026-12-28",
   "nombre": "Torre Misión del Mar",
