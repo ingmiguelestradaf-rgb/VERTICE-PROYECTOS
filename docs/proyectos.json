@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-30-edificio-japonesa",
+  "fecha": "2026-12-30",
+  "nombre": "Torre Komorebi",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Japonesa contemporánea",
+  "area": 9360.0,
+  "terreno": 2100.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-29-edificio-regionalismo-mexicano",
   "fecha": "2026-12-29",
   "nombre": "Torre Rosa Mexicano",
