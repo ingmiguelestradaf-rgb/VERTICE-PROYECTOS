@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2026-12-31-edificio-moderna-bauhaus",
+  "fecha": "2026-12-31",
+  "nombre": "Torre Cinco Puntos",
+  "tipologia": "edificio",
+  "tipologia_nombre": "Edificio de departamentos",
+  "corriente": "Moderna (Bauhaus / Movimiento Moderno)",
+  "area": 12168.0,
+  "terreno": 2400.0,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-30-edificio-japonesa",
   "fecha": "2026-12-30",
   "nombre": "Torre Komorebi",
