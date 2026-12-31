@@ -606,6 +606,15 @@ def pilotis(blq, vanos_pb, sep_max=4.0):
             cs = [x0 + r + (x1 - x0 - 2 * r) * k / n for k in range(n + 1)]
             if not any(a < c < b for c in cs for a, b in prohib):
                 return dict(x0=x0, x1=x1, fondo=fondo, losa=PILOTIS_LOSA, diam=PILOTIS_DIAM, cols=[round(c, 3) for c in cs])
+    if blq.get("sistema") == "marcos":
+        # planta baja asimétrica (p. ej. acceso del lobby fuera del centro): columnata de claros iguales que libra
+        # puertas. Antes el reparto por macizos dejaba claros de 2.47 a 3.63 m sin ritmo en una fachada de 36 m
+        # (Torre Cinco Puntos), lo que rompe el orden de la columnata; la marquesina sigue con claros ≤ sep_max
+        n0 = max(1, math.ceil((x1 - x0 - 2 * r) / sep_max - 1e-9))
+        for n in range(n0, n0 + 4):
+            cs = [x0 + r + (x1 - x0 - 2 * r) * k / n for k in range(n + 1)]
+            if not any(a < c < b for c in cs for a, b in prohib):
+                return dict(x0=x0, x1=x1, fondo=fondo, losa=PILOTIS_LOSA, diam=PILOTIS_DIAM, cols=[round(c, 3) for c in cs])
     cols = [x0 + r, x1 - r]
     for _ in range(40):
         cols.sort()
