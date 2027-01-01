@@ -212,7 +212,7 @@ def _bloque(E, blq, lay, corr, rnd):
                     z1, z2 = 0.9, min(h - 0.35, 2.35)
                 col = vid
             else:
-                z1, z2 = 0.0, min(h - 0.3, 2.4 if h < 3.2 else h - 0.9)
+                z1, z2 = 0.0, layout.alto_puerta(v, h)
                 col = vid if (v.get("vidrio") or v["tipo"] == "puerta_ext") else "#55524E"
             _vano3d(E, blq, lado, v["a"], v["b"], zb + z1, zb + z2, col, v["tipo"], corr)
     ztech = _cubierta(E, blq, corr, ztop)

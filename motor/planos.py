@@ -153,8 +153,10 @@ def planta_arq(dx, blq, cuartos, vanos, ox=0.0, oy=0.0, texto=True, cotas=True, 
             dx.texto(((P["x0"] + P["x1"]) / 2 + ox, blq["y"] - f - 0.35 + oy), "MARQUESINA SOBRE PILOTIS (PROYECCIÓN)",
                      max(0.12, escala_txt * 0.6), "A-AREA", centrado=True)
     if cotas:
-        dx.cota((bx - TE, by - TE), (bx + bw + TE, by - TE), -1.2 - escala_txt - extra_cota)
-        dx.cota((bx - TE, by - TE), (bx - TE, by + bd + TE), 1.2 + escala_txt)
+        # texto de cota proporcional al bloque (antes 0.20 m fijo: en naves de 48 x 81 m la cifra medía 2 px en AP-02)
+        hc = max(0.2, max(bw, bd) / 90)
+        dx.cota((bx - TE, by - TE), (bx + bw + TE, by - TE), -1.2 - escala_txt - extra_cota, h=hc)
+        dx.cota((bx - TE, by - TE), (bx - TE, by + bd + TE), 1.2 + escala_txt, h=hc)
 
 
 def _jambas(dx, v, t=0.13):
@@ -291,8 +293,9 @@ def exteriores(dx, proy, ox=0.0, oy=0.0):
     dx.linea((ox - 3, oy - 2.15), (ox + F + 3, oy - 2.15), "A-EXTERIOR")
     dx.texto((ox + F * 0.02, oy - 1.2), "BANQUETA", th * 0.8, "A-TEXTO")
     dx.texto((ox + F / 2, oy - 4.5), "C A L L E", th * 1.3, "A-TEXTO", centrado=True)
-    dx.cota((ox, oy - 6.5), (ox + F, oy - 6.5), -0.1)
-    dx.cota((ox + F, oy), (ox + F, oy + Fo), -(3.0 + th * 4))
+    hc = max(0.2, max(F, Fo) / 120)     # cifras legibles en terrenos grandes (antes 0.20 m fijo: invisibles en AP-01)
+    dx.cota((ox, oy - 6.5), (ox + F, oy - 6.5), -0.1, h=hc)
+    dx.cota((ox + F, oy), (ox + F, oy + Fo), -(3.0 + th * 4), h=hc)
     # colindancias
     if F < 40:
         for xx, rot in ((ox - th * 1.6, 90), (ox + F + th * 2.4, 90)):
@@ -301,12 +304,12 @@ def exteriores(dx, proy, ox=0.0, oy=0.0):
     # restricciones del bloque principal
     bl = max(proy["bloques"], key=lambda b: b["w"] * b["d"])
     if bl["y"] > 0.3:
-        dx.cota((ox + bl["x"] + bl["w"] * 0.85, oy), (ox + bl["x"] + bl["w"] * 0.85, oy + bl["y"]), 0.6)
+        dx.cota((ox + bl["x"] + bl["w"] * 0.85, oy), (ox + bl["x"] + bl["w"] * 0.85, oy + bl["y"]), 0.6, h=hc)
     post = Fo - (bl["y"] + bl["d"])
     if post > 0.3:
-        dx.cota((ox + bl["x"] + bl["w"] * 0.85, oy + bl["y"] + bl["d"]), (ox + bl["x"] + bl["w"] * 0.85, oy + Fo), 0.6)
+        dx.cota((ox + bl["x"] + bl["w"] * 0.85, oy + bl["y"] + bl["d"]), (ox + bl["x"] + bl["w"] * 0.85, oy + Fo), 0.6, h=hc)
     if bl["x"] > 0.5:
-        dx.cota((ox, oy + bl["y"] + bl["d"] * 0.5), (ox + bl["x"], oy + bl["y"] + bl["d"] * 0.5), 0.6)
+        dx.cota((ox, oy + bl["y"] + bl["d"] * 0.5), (ox + bl["x"], oy + bl["y"] + bl["d"] * 0.5), 0.6, h=hc)
     for e in proy["exteriores"]:
         x, y, w, d, r = e["x"] + ox, e["y"] + oy, e["w"], e["d"], e.get("r", 0)
         tp = e["tipo"]
@@ -526,7 +529,7 @@ def fachada(dx, proy, lays, corr, ox, oy, lado="S"):
                     if layout.es_cortina(corr, blq["niveles"].index(n), v):
                         z1, z2 = layout.ANTEPECHO_CORTINA, min(h - 0.35, 2.35)
                 else:
-                    z1, z2 = 0.0, min(h - 0.3, 2.4 if h < 3.2 else h - 0.9)
+                    z1, z2 = 0.0, layout.alto_puerta(v, h)
                 capa = "A-FACHADA-VIDRIO" if v["tipo"] == "ventana" or v.get("vidrio") else "A-FACHADA"
                 dx.rect(a, oy + zb + z1, b - a, z2 - z1, capa)
                 if v["tipo"] == "porton" and not v.get("vidrio"):
@@ -709,5 +712,5 @@ def corte(dx, proy, lays, corr, ox, oy):
             # dibujaba en todo el largo y salía por fuera de la cubierta, encima del alero)
             ya = y0 - al + (k + al) * zc / r if cub.startswith("cuatro") else y0 - al
             dx.rect(ox + ya, oy + ztop + zc - 0.05, (y0 + L / 2 - ya) * 2, 0.1, "A-CORTE")
-    dx.cota((ox + y0 - 1.5, oy), (ox + y0 - 1.5, oy + ztop), 1.0)
+    dx.cota((ox + y0 - 1.5, oy), (ox + y0 - 1.5, oy + ztop), 1.0, h=max(0.2, L / 90))
     dx.texto((ox + y0 + L / 2, oy - max(1.5, L / 25)), "CORTE LONGITUDINAL A-A'", max(0.35, L / 50), "A-TEXTO", centrado=True)

@@ -122,6 +122,59 @@ def inicio_marco(vanos, bx, L, e=0.3, rel=0.38):
     return round(mejor, 3) if mejor is not None else obj
 
 
+def cabezales(blq):
+    """Coordenadas x (absolutas) de las columnas de los muros testeros (sur y norte) de una nave de acero: marcos en los
+    extremos (y al centro si el claro pasa de 48 m) más columnas de fachada a cada ~8 m. La usan estructura.py (E-01/E-02)
+    y la distribución de portones y puertas, para que ningún vano quede con una columna enmedio."""
+    if blq.get("sistema") != "acero":
+        return []
+    w = blq["w"]
+    ex = [0.0, w] if w <= 48 else [0.0, w / 2, w]
+    n = max(1, round(w / 8))
+    xs = ex + [w * k / n for k in range(1, n) if all(abs(w * k / n - e) > 1 for e in ex)]
+    return sorted(round(blq["x"] + x, 3) for x in xs)
+
+
+def alto_puerta(v, h):
+    """Altura del dintel (m sobre el piso) de una puerta, portón o vano. En naves las puertas de emergencia y de personal
+    miden 2.40 m y las cortinas de andén 3.50 m; antes tomaban h - 0.90 (10.10 m en una nave de 11 m) en AP-03 y render."""
+    if v.get("anden"):
+        return min(h - 0.3, 3.5)
+    if v.get("emergencia") or v.get("personal"):
+        return min(h - 0.3, 2.4)
+    return min(h - 0.3, 2.4 if h < 3.2 else h - 0.9)
+
+
+def librar_cabezales(blq, vanos, holgura=0.5):
+    """Recorre (dentro del mismo muro) los vanos de los testeros de una nave que caen sobre una columna de fachada. Antes
+    la puerta de los vestidores y tres cortinas de andén quedaban con una columna de 40 cm enmedio (E-02 vs AP-02)."""
+    cols = cabezales(blq)
+    if not cols:
+        return vanos
+    testeros = (blq["y"], blq["y"] + blq["d"])
+    fuera = []
+    for v in vanos:
+        if v["eje"] != "h" or not any(abs(v["c"] - t) < EPS for t in testeros):
+            fuera.append(v); continue
+        a, b = v["a"], v["b"]
+        choca = [c for c in cols if a - holgura < c < b + holgura]
+        if not choca:
+            fuera.append(v); continue
+        L = b - a
+        # claro entre columnas que contiene el centro del vano
+        m = (a + b) / 2
+        izq = max([c for c in cols if c <= m] or [blq["x"]])
+        der = min([c for c in cols if c > m] or [blq["x"] + blq["w"]])
+        if der - izq - 2 * holgura < L:
+            if v["tipo"] == "ventana":
+                continue          # no cabe entre columnas: se omite (las ventanas son de apoyo, no de acceso)
+            L = der - izq - 2 * holgura
+        a2 = min(max(a, izq + holgura), der - holgura - L)
+        v = dict(v, a=round(a2, 3), b=round(a2 + L, 3))
+        fuera.append(v)
+    return fuera
+
+
 def _puerta(seg, ancho, cuarto, tipo="puerta"):
     eje, c, i, f = seg
     ancho = min(ancho, f - i - 0.2)
@@ -147,12 +200,30 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
     # puertas interiores
     habit = blq.get("uso") == "habitacional"
     ABIERTO = ("social", "cocina", "circ")
+    # naves industriales: el área de producción es la circulación de la nave. Antes los locales de servicio buscaban
+    # otro local de servicio (vestidores -> mantenimiento -> producción) y los andenes de carga quedaban sin paso a la
+    # nave (muro ciego entre andenes y producción); ahora todo abre al área de producción y ésta no lleva puerta propia
+    industrial = blq.get("uso") == "industrial" and any(h_["t"] == "grande" for h_ in hojas)
     for i, r in enumerate(hojas):
         if r["t"] in ("circ", "escalera") and "Elevador" not in r["n"]:
             continue
+        if industrial and r["t"] == "grande":
+            continue
         if r["t"] == "ext" and "Cochera" not in r["n"]:
+            if industrial:
+                for o in hojas:
+                    seg = vecinos(r, o) if o["t"] == "grande" else None
+                    if seg:
+                        # andén abierto al piso de la nave (franja de maniobra de montacargas), 80 % del muro común
+                        eje, c, i0, f0 = seg
+                        an, m = (f0 - i0) * 0.8, (i0 + f0) / 2
+                        vanos.append(dict(tipo="vano", eje=eje, c=round(c, 3), a=round(m - an / 2, 3),
+                                          b=round(m + an / 2, 3), cuarto=r["n"]))
+                        break
             continue
         pri = PRIORIDAD.get(r["t"], PRIORIDAD["default"])
+        if industrial:
+            pri = ["grande"] + [p_ for p_ in pri if p_ != "grande"]
         if r["t"] == "ext":
             pri = ["circ", "social", "servicio", "cocina"]
         if "Elevador" in r["n"]:
@@ -192,7 +263,10 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
                 vanos.append(dict(tipo="puerta", elevador=True, eje=eje, c=round(c, 3), a=round(m - 0.5, 3), b=round(m + 0.5, 3),
                                   cuarto=r["n"], cx=r["x"] + r["w"] / 2, cy=r["y"] + r["d"] / 2))
         else:
-            vanos.append(_puerta(mejor, ANCHO_PUERTA.get(r["t"], 0.9) * (2 if big and r["t"] == "humedo" else 1), r))
+            an_ = ANCHO_PUERTA.get(r["t"], 0.9) * (2 if big and r["t"] == "humedo" else 1)
+            if industrial and obj["t"] == "grande":
+                an_ = max(an_, 1.2)      # doble hoja hacia la nave (paso de carros y montacargas manuales)
+            vanos.append(_puerta(mejor, an_, r))
     # circulaciones contiguas se comunican (vestíbulo-pasillo, acceso-vestíbulo)
     for i, r in enumerate(hojas):
         if r["t"] != "circ":
@@ -306,6 +380,23 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
                         vanos.append(dict(tipo="porton", eje=eje, c=c, a=round(a, 3), b=round(b, 3), lado=lado,
                                           cuarto=r["n"], vidrio=False))
                     continue
+                if industrial and ("Andén" in r["n"] or "Andenes" in r["n"]):
+                    # andenes: cortinas de 3.00 x 3.50 m a cada 4.50 m (una por cajón de tráiler) en lugar de un solo
+                    # vano corrido de todo el frente, que no tiene cierre ni rampa niveladora
+                    # en naves de acero van en los claros entre columnas de fachada (cabezales): dos cortinas por
+                    # claro de 8 m a 4.00 m entre ejes, a 0.50 m mínimo de cada columna o muro
+                    cols_ = [x_ for x_ in cabezales(blq) if i - EPS <= x_ <= f + EPS]
+                    cortes = sorted(set([i, f] + cols_))
+                    for t0, t1 in zip(cortes, cortes[1:]):
+                        k_ = int((t1 - t0 - 1.0 + 1.0) // 4.0)     # 3.00 m de cortina + 1.00 m de macizo por cada una
+                        if k_ < 1:
+                            continue
+                        paso = (t1 - t0) / k_
+                        for q_ in range(k_):
+                            mq = t0 + paso * (q_ + 0.5)
+                            vanos.append(dict(tipo="porton", eje=eje, c=c, a=round(mq - 1.5, 3), b=round(mq + 1.5, 3),
+                                              lado=lado, cuarto=r["n"], vidrio=False, anden=True))
+                    continue
                 ancho = min(L - 0.4, 3.0 if "Cochera" in r["n"] and L < 6 else L * 0.8)
                 a = (i + f - ancho) / 2
                 vanos.append(dict(tipo="porton", eje=eje, c=c, a=round(a, 3), b=round(a + ancho, 3),
@@ -365,8 +456,26 @@ def distribuir(blq, nivel, corriente, piso_idx=0):
             vanos = [v for v in vanos if not (v["eje"] == "h" and abs(v["c"] - blq["y"]) < EPS
                                                and v["a"] < cx + 1 and v["b"] > cx - 1)]
             vanos.append(dict(tipo="puerta_ext", eje="h", c=blq["y"], a=round(cx - 1.0, 3), b=round(cx + 1.0, 3),
-                              lado="S", cuarto=r["n"], cx=cx, cy=r["y"] + r["d"] / 2))
+                              lado="S", cuarto=r["n"], cx=cx, cy=r["y"] + r["d"] / 2, personal=industrial))
+    if industrial and piso_idx == 0:
+        # salidas de emergencia de la nave en los muros laterales (NOM-002-STPS: recorrido a una salida <= 40 m);
+        # antes sólo se salía por los andenes o por los vestidores
+        for r in hojas:
+            if r["t"] != "grande":
+                continue
+            for lado, eje, c, i, f in bordes_ext(r, blq):
+                if lado not in ("O", "E") or lado in col or f - i < 6:
+                    continue
+                n_s = max(1, int((f - i) // 40) + 1)
+                for k in range(n_s):
+                    cen = i + (f - i) * (k + 0.5) / n_s
+                    a_, b_ = cen - 0.6, cen + 0.6
+                    vanos = [v for v in vanos if not (v["eje"] == eje and abs(v["c"] - c) < EPS and v["a"] < b_ + 0.3
+                                                       and v["b"] > a_ - 0.3)]
+                    vanos.append(dict(tipo="puerta_ext", eje=eje, c=c, a=round(a_, 3), b=round(b_, 3), lado=lado,
+                                      cuarto=r["n"], emergencia=True, cx=r["x"] + r["w"] / 2, cy=r["y"] + r["d"] / 2))
     vanos = librar_columnas(blq, hojas, vanos)
+    vanos = librar_cabezales(blq, vanos)
     vanos += conectar(hojas, vanos, blq, piso_idx)
     for c in cuartos:
         c["area"] = round(c["w"] * c["d"], 2)

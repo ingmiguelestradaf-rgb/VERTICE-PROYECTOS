@@ -125,13 +125,11 @@ def predimensionar(blq, niveles_lay, bloques):
         Az = P * 1.1 / Q_ADM["default"]
         Bz = max(1.5, up(math.sqrt(Az), 0.1))
         cols = [(x0 + x, y0 + y) for x in ex for y in ey]
-        # columnas de fachada (cabezales) a cada ~8 m
+        # columnas de fachada (cabezales) a cada ~8 m: misma regla que la distribución de vanos (layout.cabezales)
         for y in (0.0, d):
-            n = max(1, round(w / 8))
-            for k in range(1, n):
-                xx = w * k / n
-                if all(abs(xx - e) > 1 for e in ex):
-                    cols.append((x0 + xx, y0 + y))
+            for xx in layout.cabezales(blq):
+                if all(abs(xx - x0 - e) > 1 for e in ex):
+                    cols.append((xx, y0 + y))
         res.update(ejes_x=ex, ejes_y=ey, columnas=[(x, y, 0.40, 0.40) for x, y in cols],
                    trabes=[((x0, y0 + y), (x0 + w, y0 + y)) for y in ey],
                    zapatas=[(x, y, Bz) for x, y in cols], largueros=1.5)
