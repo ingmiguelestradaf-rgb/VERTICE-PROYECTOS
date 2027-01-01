@@ -1,5 +1,16 @@
 [
  {
+  "clave": "2027-01-01-nave-mid-century",
+  "fecha": "2027-01-01",
+  "nombre": "Nave Horizonte Naranja",
+  "tipologia": "nave",
+  "tipologia_nombre": "Nave industrial",
+  "corriente": "Mid-Century Modern",
+  "area": 4464.0,
+  "terreno": 9180,
+  "subtipo": ""
+ },
+ {
   "clave": "2026-12-31-edificio-moderna-bauhaus",
   "fecha": "2026-12-31",
   "nombre": "Torre Cinco Puntos",
